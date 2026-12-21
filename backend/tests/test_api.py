@@ -1,4 +1,5 @@
 import io
+import math
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -7,6 +8,16 @@ from app.main import app
 
 client = TestClient(app)
 
+
+
+def test_embed_returns_normalized_512_vector():
+    r = client.post("/v1/embed", files={"file": ("a.png", _png((30, 200, 30)), "image/png")})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["dim"] == 512
+    assert len(body["embedding"]) == 512
+    norm = math.sqrt(sum(x * x for x in body["embedding"]))
+    assert math.isclose(norm, 1.0, rel_tol=1e-4, abs_tol=1e-4)
 
 def _png(color):
     buf = io.BytesIO()
