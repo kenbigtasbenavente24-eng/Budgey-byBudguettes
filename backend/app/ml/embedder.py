@@ -1,8 +1,8 @@
 """Image classification using the fine-tuned ResNet18 model (v1.2 - 5 Classes)."""
 
 from functools import lru_cache
-from typing import Protocol
 import os
+from typing import Protocol
 import numpy as np
 from PIL import Image
 import torch
@@ -14,6 +14,10 @@ class Classifier(Protocol):
 
     def classify(self, image: Image.Image) -> dict:
         """Return predicted category and confidence."""
+        ...
+
+    def embed(self, image: Image.Image) -> np.ndarray:
+        """Return an L2-normalized 512-dim embedding vector."""
         ...
 
 class SquarePad:
@@ -57,6 +61,11 @@ class ResNetClassifier:
 
         self.model.eval()
 
+        # Hook avgpool so embeddings always come from the pooled 512-dim backbone output
+        # regardless of self.model.fc (Dropout + Linear).
+        self._pooled_features: torch.Tensor | None = None
+        self.model.avgpool.register_forward_hook(self._capture_pooled_features)
+
         # Standard transformation pipeline including SquarePad to prevent aspect-ratio stretching
         self.transform = transforms.Compose([
             SquarePad(),
@@ -95,6 +104,28 @@ class ResNetClassifier:
             "category": category,
             "confidence": round(float(confidence), 4)
         }
+
+    def _capture_pooled_features(self, _module, _inputs, output):
+        self._pooled_features = output
+
+    def _to_tensor(self, image: Image.Image) -> torch.Tensor:
+        img = image.convert("RGB")
+        return self.transform(img).unsqueeze(0)
+    
+    def embed(self, image: Image.Image) -> np.ndarray:
+        tensor = self._to_tensor(image)
+    
+        with torch.no_grad():
+            self._pooled_features = None
+            _ = self.model(tensor)
+            if self._pooled_features is None:
+                raise RuntimeError("Failed to capture ResNet18 pooled features")
+            vec = torch.flatten(self._pooled_features, 1).squeeze(0).cpu().numpy().astype(np.float32)
+    
+        norm = float(np.linalg.norm(vec))
+        if norm > 0.0:
+            vec = vec / norm
+        return vec
 
 @lru_cache(maxsize=1)
 def get_classifier() -> Classifier:
