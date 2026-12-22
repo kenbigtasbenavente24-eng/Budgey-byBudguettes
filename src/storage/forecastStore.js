@@ -1,4 +1,4 @@
-// src/forecastStore.js
+// src/storage/forecastStore.js
 // Saved forecasts, kept in the browser like the entries are. Pure helpers
 // (no React) so they are easy to test.
 //

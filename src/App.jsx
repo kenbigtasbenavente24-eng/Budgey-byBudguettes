@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import Camera from "./Camera";
-import PhotoTag from "./Phototag";
-import Gallery from "./Gallery";
-import Settings from "./Settings";
-import { classifyForTag } from "./api";
-import { migrateEntries } from "./categories";
-import { loadSettings, oldestEntryDate, saveSettings } from "./settingsStore";
-import { useForecasts } from "./useForecasts";
-import { importSeedFolder } from "./seedImporter";
+import Camera from "./features/camera/Camera";
+import PhotoTag from "./features/tagging/Phototag";
+import Gallery from "./features/gallery/Gallery";
+import Settings from "./features/settings/Settings";
+import { classifyForTag } from "./shared/api";
+import { migrateEntries } from "./shared/categories";
+import { loadSettings, oldestEntryDate, saveSettings } from "./storage/settingsStore";
+import { useForecasts } from "./features/forecast/useForecasts";
+import { importSeedFolder } from "./features/settings/seedImporter";
 
 const STORAGE_KEY = "budgey:entries";
 

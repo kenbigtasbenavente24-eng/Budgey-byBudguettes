@@ -2,7 +2,7 @@
 // Turns the list of entries into the numbers the Budgey Recap slides show.
 // Pure functions only (no React), so they are easy to test.
 
-import { normalizeCategory } from "./categories.js"; // ".js" so this file still runs in plain Node
+import { normalizeCategory } from "../../shared/categories.js"; // ".js" so this file still runs in plain Node
 
 export const peso = (n) =>
   "₱" +

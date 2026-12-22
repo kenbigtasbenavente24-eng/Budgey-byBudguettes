@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import "./Gallery.css";
-import icons from "./icons";
-import { formatPeso, formatPesoFull } from "./money";
-import Recap from "./Recap";
-import { buildRecap } from "./recapData";
-import { forecastSlideFor } from "./forecastSlide";
+import icons from "../../shared/icons";
+import { formatPeso, formatPesoFull } from "../../shared/money";
+import Recap from "../recap/Recap";
+import { buildRecap } from "../recap/recapData";
+import { forecastSlideFor } from "../forecast/forecastSlide";
 import FilterSheet from "./FilterSheet";
 import {
   MONTHS,

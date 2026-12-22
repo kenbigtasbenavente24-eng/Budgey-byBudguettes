@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import "./Settings.css";
-import { formatPesoFull } from "./money";
-import { cleanAmountInput, validTarget } from "./settingsStore";
+import { formatPesoFull } from "../../shared/money";
+import { cleanAmountInput, validTarget } from "../../storage/settingsStore";
 
 // Settings screen. For now it has one setting: the target weekly spending.
 // It is optional: leaving it empty simply means no target.

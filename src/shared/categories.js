@@ -1,4 +1,4 @@
-// src/categories.js
+// src/shared/categories.js
 // The ONE place the app's categories are defined. The tag form's dropdown,
 // the classifier mapping (api.js), the Gallery summary and the Recap all read
 // from here, so a name can only be spelled one way. Pure helpers (no React).

@@ -1,4 +1,4 @@
-// src/galleryFilter.js
+// src/features/gallery/galleryFilter.js
 // Filtering for the Gallery screen: by year, month, category and reason.
 // Pure helpers (no React), same style as categories.js and recapData.js.
 //
@@ -11,7 +11,7 @@
 // Year and month are separate on purpose: choose a month alone to see it in
 // every year, a year alone to see all of it, or both for one exact month.
 
-import { CATEGORIES, normalizeCategory } from "./categories.js"; // ".js" so this file runs in plain Node
+import { CATEGORIES, normalizeCategory } from "../../shared/categories.js"; // ".js" so this file runs in plain Node
 
 export const MONTHS = [
   "January", "February", "March", "April", "May", "June",

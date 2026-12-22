@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { axisPeso } from "./forecastSlide";
-import { peso } from "./recapData";
+import { peso } from "../recap/recapData";
 import "./ForecastChart.css";
 
 const M = { top: 20, right: 8, bottom: 22, left: 44 }; // room for captions, peso labels, month labels

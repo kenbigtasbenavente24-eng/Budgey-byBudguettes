@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./Camera.css";
-import icons from "./icons";
+import icons from "../../shared/icons";
 
 export default function Camera({ onCapture, onOpenGallery, latestPhoto }) {
   const videoRef = useRef(null);

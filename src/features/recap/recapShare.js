@@ -1,4 +1,4 @@
-// src/recapShare.js
+// src/features/recap/recapShare.js
 // Draws the "Save & Share Card" image (1080 x 1920) and shares or downloads it.
 // Photos are left off the card on purpose: it only has totals.
 import { peso } from "./recapData";

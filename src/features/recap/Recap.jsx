@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import ForecastChart from "./ForecastChart";
+import ForecastChart from "../forecast/ForecastChart";
 import { peso, WANT_REWARD_GUIDE } from "./recapData";
 import { shareRecapCard } from "./recapShare";
 import "./Recap.css";

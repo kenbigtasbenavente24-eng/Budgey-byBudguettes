@@ -1,5 +1,5 @@
 // Dev-only Seed Data folder + seed.csv importer.
-import { normalizeCategory } from "./categories";
+import { normalizeCategory } from "../../shared/categories";
 
 const VALID_REASONS = new Map([
   ["need", "Need"],

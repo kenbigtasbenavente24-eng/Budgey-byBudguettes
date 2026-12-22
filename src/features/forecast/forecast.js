@@ -1,4 +1,4 @@
-// src/forecast.js
+// src/features/forecast/forecast.js
 // Schedule and input for the spending forecast. Pure functions only
 // (no React), so they are easy to test.
 //

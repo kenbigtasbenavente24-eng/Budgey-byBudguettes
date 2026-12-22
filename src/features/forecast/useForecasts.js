@@ -1,4 +1,4 @@
-// src/useForecasts.js
+// src/features/forecast/useForecasts.js
 // Keeps the saved forecasts and generates the one that is due.
 //
 // Every time the app opens (and when the start date or target changes) it
@@ -9,9 +9,9 @@
 // forecast is generated as soon as the user sets it.
 
 import { useEffect, useRef, useState } from "react";
-import { getForecast } from "./api";
+import { getForecast } from "../../shared/api";
 import { buildForecastRequest, pendingDue, toDateKey } from "./forecast";
-import { isForecastRecord, loadForecasts, saveForecasts } from "./forecastStore";
+import { isForecastRecord, loadForecasts, saveForecasts } from "../../storage/forecastStore";
 
 export function useForecasts(entries, { startedAt, targetWeekly }) {
   const [forecasts, setForecasts] = useState(loadForecasts);
