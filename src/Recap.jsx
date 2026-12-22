@@ -228,12 +228,11 @@ function ReasonPie({ reasons }) {
   const shown = slices.filter((x) => x.amount > 0);
   const gap = shown.length > 1 ? 1.2 : 0; // small gap between slices
 
-  let used = 0;
-  const arcs = shown.map((x) => {
-    const len = (x.amount / total) * C;
-    const arc = { ...x, len: Math.max(0, len - gap), offset: -used };
-    used += len;
-    return arc;
+  const lengths = shown.map((x) => (x.amount / total) * C);
+  const arcs = shown.map((x, i) => {
+    // Each slice starts where the ones before it end
+    const before = lengths.slice(0, i).reduce((t, len) => t + len, 0);
+    return { ...x, len: Math.max(0, lengths[i] - gap), offset: -before };
   });
 
   // The 30% guide, as a tick across the ring (angle is measured from the top, clockwise)
