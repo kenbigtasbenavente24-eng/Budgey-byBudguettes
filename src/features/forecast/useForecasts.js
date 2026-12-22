@@ -11,10 +11,11 @@
 import { useEffect, useRef, useState } from "react";
 import { getForecast } from "../../shared/api";
 import { buildForecastRequest, pendingDue, toDateKey } from "./forecast";
-import { isForecastRecord, loadForecasts, saveForecasts } from "../../storage/forecastStore";
+import { saveForecasts } from "../../storage";
+import { isForecastRecord } from "../../storage/forecastStore";
 
-export function useForecasts(entries, { startedAt, targetWeekly }) {
-  const [forecasts, setForecasts] = useState(loadForecasts);
+export function useForecasts(entries, { startedAt, targetWeekly }, saved) {
+  const [forecasts, setForecasts] = useState(saved);
   const inFlight = useRef(new Set()); // due dates being requested right now
   const entriesRef = useRef(entries); // read inside the check without re-running it on every entry
 

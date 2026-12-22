@@ -12,13 +12,13 @@ import { useEntries } from "./shared/useEntries";
 import { oldestEntryDate } from "./storage/settingsStore";
 
 // Decides which screen is showing and connects the screens to the data.
-export default function App() {
+export default function App({ data }) {
   const [screen, setScreen] = useState("camera");
   const [editing, setEditing] = useState(null);
   const { pendingPhoto, classification, capture, clear } = useCapture();
-  const { entries, addEntry, updateEntry, deleteEntry, replaceEntries } = useEntries();
-  const [settings, setSettings] = useSettings(entries);
-  const forecasts = useForecasts(entries, settings);
+  const { entries, addEntry, updateEntry, deleteEntry, replaceEntries } = useEntries(data.entries);
+  const [settings, setSettings] = useSettings(data.settings, entries);
+  const forecasts = useForecasts(entries, settings, data.forecasts);
 
   // Shrinks and stores a newly tagged photo, then shows the gallery
   const saveEntry = async (entry) => {

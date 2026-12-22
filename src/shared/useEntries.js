@@ -1,12 +1,12 @@
 // src/shared/useEntries.js
 import { useEffect, useState } from "react";
 import { migrateEntries } from "./categories";
-import { loadEntries, saveEntries } from "../storage/entryStore";
+import { saveEntries } from "../storage";
 
 // The list of entries (newest first) and the ways to change it. Every change
 // is saved to storage.
-export function useEntries() {
-  const [entries, setEntries] = useState(loadEntries);
+export function useEntries(saved) {
+  const [entries, setEntries] = useState(saved);
 
   useEffect(() => {
     saveEntries(entries);
