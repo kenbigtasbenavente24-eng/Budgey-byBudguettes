@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import "./Phototag.css";
+import "./TagScreen.css";
 import { CATEGORIES as LISTED_CATEGORIES, OTHER } from "../../shared/categories";
 
 // The dropdown: the listed categories, then "Other" (opens the type-your-own box)

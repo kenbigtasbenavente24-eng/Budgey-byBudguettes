@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Camera from "./features/camera/Camera";
-import PhotoTag from "./features/tagging/Phototag";
+import PhotoTag from "./features/tagging/TagScreen";
 import Gallery from "./features/gallery/Gallery";
 import Settings from "./features/settings/Settings";
 import { useCapture } from "./features/tagging/useCapture";
