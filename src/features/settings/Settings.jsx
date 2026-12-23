@@ -40,7 +40,7 @@ export default function Settings({ targetWeekly, onSave, onBack, onImportSeed })
       const count = await onImportSeed?.(files);
       setSeedStatus({
         type: "ok",
-        message: `Imported ${count ?? files.length} seed entries into budgey:entries.`,
+        message: `Imported ${count ?? files.length} seed entries.`,
       });
     } catch (err) {
       setSeedStatus({

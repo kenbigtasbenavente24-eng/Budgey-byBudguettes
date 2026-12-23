@@ -77,7 +77,7 @@ month,file,name,amount,category,reason
 ### What Happens During Import
 * **Strict pre-flight validation:** Verifies that `seed.csv` exists, all required columns are present, every image in `YYYY-MM/` has a matching CSV row (and vice versa), no duplicate/ambiguous base names exist, and all calendar dates, amounts, and reasons are valid.
 * **Image compression:** Resizes photos to a maximum side of `700px` (`JPEG` quality `0.7`) so large batches (e.g., 70+ photos) take less space.
-* **Clean state replacement:** **Replaces all your entries** with the chronologically sorted seed entries and updates `settings.startedAt` to the earliest imported entry date (`oldestEntryDate`).
+* **Adds, never replaces:** the seed entries are added to what you already have (same name, amount and date is skipped). `settings.startedAt` moves back to the earliest imported date if that is older.
 
 ---
 

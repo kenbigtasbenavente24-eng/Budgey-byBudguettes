@@ -6,6 +6,7 @@ import Settings from "./features/settings/Settings";
 import { useCapture } from "./features/tagging/useCapture";
 import { useForecasts } from "./features/forecast/useForecasts";
 import { useSettings } from "./features/settings/useSettings";
+import { mergeSeed } from "./features/settings/mergeSeed";
 import { importSeedFolder } from "./features/settings/seedImporter";
 import { shrinkPhoto } from "./shared/image";
 import { useEntries } from "./shared/useEntries";
@@ -45,10 +46,13 @@ export default function App({ data }) {
   const handleImportSeed = async (fileList) => {
     if (!import.meta.env.DEV) return 0;
     const imported = await importSeedFolder(fileList);
-    replaceEntries(imported);
+    replaceEntries((current) => mergeSeed(current, imported));
     const earliest = oldestEntryDate(imported);
     if (earliest) {
-      setSettings((s) => ({ ...s, startedAt: earliest }));
+      // Keep the current start date if it is already earlier
+      setSettings((s) =>
+        s.startedAt && s.startedAt < earliest ? s : { ...s, startedAt: earliest }
+      );
     }
     return imported.length;
   };
