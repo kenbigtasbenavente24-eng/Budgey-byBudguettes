@@ -4,6 +4,7 @@
 
 import { normalizeCategory } from "../../shared/categories.js"; // ".js" so this file still runs in plain Node
 
+// Takes: a number. Returns: peso text.
 export const peso = (n) =>
   "₱" +
   Number(n).toLocaleString("en-PH", {
@@ -22,16 +23,20 @@ const FULL_MONTHS = [
 ];
 
 // Calendar months. m is 0 to 11, like Date.getMonth()
+// Takes: a date string. Returns: { year, m }.
 const monthOf = (iso) => {
   const d = new Date(iso);
   return { year: d.getFullYear(), m: d.getMonth() };
 };
 
+// Turns { year, m } into one number so months can be compared.
 const monthKey = ({ year, m }) => year * 12 + m;
 
+// Returns: the month before the given one.
 const previousMonth = ({ year, m }) =>
   m === 0 ? { year: year - 1, m: 11 } : { year, m: m - 1 };
 
+// Adds up the amounts of the entries.
 const sum = (list) => list.reduce((t, e) => t + e.amount, 0);
 
 // "Oct" when it is one month, "Oct – Dec" when it spans more
@@ -107,6 +112,7 @@ function favorite(items) {
   };
 }
 
+// Percent change from before to now, or null if before was 0.
 const pctChange = (now, before) =>
   before > 0 ? Math.round(((now - before) / before) * 100) : null;
 
@@ -117,6 +123,7 @@ const pctChange = (now, before) =>
 const REASONS = ["Need", "Reward", "Want"];
 export const WANT_REWARD_GUIDE = 30;
 
+// What percent part is of all.
 const sharePct = (part, all) => (all > 0 ? Math.round((part / all) * 100) : 0);
 
 // Pie data and the 30% verdict for one month. Entries without a known reason are
@@ -181,6 +188,7 @@ function buildMessage({ month, summary, prevSummary }) {
 // December, from Mar 1 it is February, and so on. It stays that month until
 // the next 1st. Returns null when that month has no entries, so there is
 // nothing to show (for example during a user's first month).
+// Takes: all entries. Returns: everything the slides show.
 export function buildRecap(entries, now = new Date()) {
   if (!entries.length) return null;
 

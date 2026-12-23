@@ -10,11 +10,13 @@ const VALID_REASONS = new Map([
 const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif)$/i;
 const MONTH_FOLDER_RE = /^(\d{4})-(\d{2})$/;
 
+// "photo.jpg" -> "photo".
 function stripExtension(filename) {
   return filename.replace(/\.[^.]+$/, "");
 }
 
 // Lightweight RFC-4180 style CSV parser supporting quoted values and commas
+// Takes: CSV text. Returns: rows of cells.
 function parseCsvRows(text) {
   const rows = [];
   let row = [];
@@ -63,15 +65,18 @@ function parseCsvRows(text) {
   return rows.filter((r) => r.some((c) => c.trim() !== ""));
 }
 
+// Number of days in a month (1 is January).
 function daysInMonth(year, month1Based) {
   return new Date(year, month1Based, 0).getDate();
 }
 
+// Day number from a file name like "05-milk", or NaN.
 function parseDayFromBaseName(baseName) {
   const match = baseName.match(/^(\d{1,2})(?:-.+)?$/);
   return match ? Number(match[1]) : NaN;
 }
 
+// Makes a date and time for an imported photo.
 function buildIsoTimestamp(year, month1Based, day, indexInBucket) {
   const maxDay = daysInMonth(year, month1Based);
   if (day < 1 || day > maxDay) {
@@ -84,10 +89,12 @@ function buildIsoTimestamp(year, month1Based, day, indexInBucket) {
   return new Date(year, month1Based - 1, day, hour, minute, 0).toISOString();
 }
 
+// A new random id.
 function makeEntryId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
+// Takes: a file. Returns: a promise of its data URL.
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -97,6 +104,7 @@ function readFileAsDataUrl(file) {
   });
 }
 
+// Smaller JPEG copy. Takes: data URL, longest side, quality. Returns: a promise.
 function shrinkSeedPhoto(dataUrl, maxSide = 700, quality = 0.7) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -114,6 +122,7 @@ function shrinkSeedPhoto(dataUrl, maxSide = 700, quality = 0.7) {
   });
 }
 
+// Dev only. Takes: the chosen files. Returns: a promise of entries; does not save them.
 export async function importSeedFolder(fileList) {
   if (!import.meta.env.DEV) {
     throw new Error("Seed importer is only available in development mode.");

@@ -1,5 +1,6 @@
 // src/features/recap/icons.jsx
 
+// The shared frame for the small icons below. Each icon takes nothing and returns a drawing.
 const Icon = ({ children, size = 20, ...rest }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>

@@ -9,6 +9,7 @@ export const CATEGORIES = [...LISTED_CATEGORIES, OTHER];
 const OTHER_CATEGORY = OTHER;
 
 // The chosen category, and filling it in from the classifier's suggestion.
+// Takes: the entry being edited (if any) and classifier state.
 export function useCategoryChoice(initial, classification) {
   const startsOther = !!initial && !CATEGORIES.includes(initial.category);
 
@@ -36,6 +37,7 @@ export function useCategoryChoice(initial, classification) {
     }
   }
 
+  // Takes: the picked name.
   const chooseCategory = (c) => {
     setAutofilled(false); // the user picked this one themselves
     if (c === OTHER) {
@@ -48,6 +50,7 @@ export function useCategoryChoice(initial, classification) {
   };
 
   // For the type-your-own box
+  // Takes: the typed text.
   const typeCategory = (value) => {
     setCategory(value);
     setAutofilled(false);

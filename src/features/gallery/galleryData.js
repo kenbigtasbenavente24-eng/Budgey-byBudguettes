@@ -2,6 +2,7 @@
 import { MONTHS } from "./galleryFilter.js";
 
 // Group photos by month, newest first
+// Takes: the entries showing. Returns: one group per month.
 export function groupByMonth(visible) {
   const map = new Map();
   [...visible]
@@ -26,6 +27,7 @@ export function groupByMonth(visible) {
 }
 
 // Spending summary: total and split by reason, for what is showing
+// Takes: the entries showing. Returns: the totals.
 export function spendingStats(visible) {
   const byReason = { Need: 0, Reward: 0, Want: 0 };
   let total = 0;

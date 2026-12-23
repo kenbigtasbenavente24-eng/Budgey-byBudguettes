@@ -3,6 +3,7 @@ import { peso } from "../recapData";
 import { ArrowRight, CameraIcon, SparkleIcon } from "../icons";
 import { useCountUp } from "../useCountUp";
 
+// First slide: month, total and number of photos. Takes: recap.
 export function IntroSlide({ recap }) {
   const total = useCountUp(recap.total);
   return (

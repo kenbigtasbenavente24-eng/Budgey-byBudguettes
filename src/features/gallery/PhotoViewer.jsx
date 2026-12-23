@@ -2,6 +2,7 @@
 import DeleteConfirm from "./DeleteConfirm";
 import { MONTHS } from "./galleryFilter";
 
+// Takes: a date string. Returns: the time, like "3:05 PM".
 const formatTime = (iso) =>
   new Date(iso).toLocaleTimeString("en-US", {
     hour: "numeric",

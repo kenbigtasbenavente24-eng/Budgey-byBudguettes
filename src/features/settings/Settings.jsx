@@ -16,11 +16,13 @@ export default function Settings({ targetWeekly, onSave, onBack, onImportSeed })
   const changed = (value ?? null) !== (targetWeekly ?? null);
   const canSave = changed && (isEmpty || value !== null);
 
+  // Updates the target box as you type.
   const handleChange = (e) => {
     setText(cleanAmountInput(e.target.value));
     setStatus("");
   };
 
+  // Side effects: saves the target.
   const submit = (e) => {
     e.preventDefault();
     if (!canSave) return;
@@ -28,6 +30,7 @@ export default function Settings({ targetWeekly, onSave, onBack, onImportSeed })
     setStatus(isEmpty ? "Target removed" : `Target saved: ${formatPesoFull(value)} a week`);
   };
 
+  // Dev only. Side effects: imports the chosen seed folder and shows the result.
   const handleFolderChange = async (e) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;

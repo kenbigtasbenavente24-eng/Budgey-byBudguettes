@@ -5,6 +5,7 @@ import { WANT_REWARD_GUIDE } from "../recapData";
 // tick at 30% shows whether they stay under the guide. The centre shows their combined share.
 const REASON_COLORS = { Want: "#c47a1c", Reward: "#8c6b3f", Need: "#1b7a3c" };
 
+// Pie chart of Need, Reward and Want. Takes: reason totals.
 export function ReasonPie({ reasons }) {
   const { slices, wantReward, verdict } = reasons;
   const R = 36;
@@ -22,6 +23,7 @@ export function ReasonPie({ reasons }) {
 
   // The 30% guide, as a tick across the ring (angle is measured from the top, clockwise)
   const a = (WANT_REWARD_GUIDE / 100) * 2 * Math.PI;
+  // Takes: distance from centre. Returns: a point on the 30% mark.
   const tick = (r) => [50 + r * Math.sin(a), 50 - r * Math.cos(a)];
   const [x1, y1] = tick(R - 11);
   const [x2, y2] = tick(R + 11);

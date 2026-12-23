@@ -26,6 +26,7 @@ const FALLBACK = { w: 340, h: 200 }; // until the real size is measured
 const MIN_PLOT = { w: 120, h: 80 };
 
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Short date for a week. Takes: "2026-12-01". Returns: text.
 const weekLabel = (key) => {
   const [, m, d] = key.split("-").map(Number);
   return `${SHORT_MONTHS[m - 1]} ${d}`;
@@ -34,6 +35,7 @@ const weekLabel = (key) => {
 // "M x,y L x,y ..." through the points, or "" when there are none
 const line = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
+// Draws the spending chart. Takes: chart data and whether to label the split.
 export default function ForecastChart({ chart, splitLabels }) {
   const { slots, splitIndex, bands, target, yMax, ticks, months } = chart;
 
@@ -65,9 +67,12 @@ export default function ForecastChart({ chart, splitLabels }) {
   const plotW = Math.max(MIN_PLOT.w, W - M.left - M.right);
   const plotH = Math.max(MIN_PLOT.h, H - M.top - M.bottom);
   const step = plotW / n;
+  // Week number -> left-to-right position.
   const x = (i) => M.left + (i + 0.5) * step;
+  // Peso amount -> up-and-down position.
   const y = (v) => M.top + plotH * (1 - Math.min(Math.max(v, 0), yMax) / yMax);
 
+  // Takes: a value name. Returns: its positions on the chart, skipping empty weeks.
   const pointsOf = (field) =>
     slots.flatMap((s, i) => (s[field] === null ? [] : [[x(i), y(s[field])]]));
   const actual = pointsOf("actual");

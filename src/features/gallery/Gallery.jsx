@@ -21,6 +21,7 @@ import {
   topStat,
 } from "./galleryFilter";
 
+// Gallery screen. Takes: entries, settings, forecasts and what each button does.
 export default function Gallery({ entries, settings, forecasts, onNavigate, onDelete, onEdit, onOpenSettings }) {
   const [selected, setSelected] = useState(null);
   const [viewing, setViewing] = useState(false);
@@ -62,6 +63,7 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
     return () => document.removeEventListener("keydown", onKey);
   }, [viewing, confirming, filterOpen]);
 
+  // Side effects: deletes the open entry and closes the viewer.
   const confirmDelete = () => {
     onDelete?.(selected.id);
     setConfirming(false);

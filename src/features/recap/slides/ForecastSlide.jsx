@@ -26,8 +26,10 @@ const REVIEW_VERDICTS = {
 const plural = (n, word) =>
   `${n} ${word}${n === 1 ? "" : word === word.toUpperCase() ? "S" : "s"}`;
 
+// Peso text rounded to whole pesos.
 const pesoRound = (n) => peso(Math.round(n));
 
+// How last forecast compared with real spending.
 function ForecastReviewCard({ review }) {
   return (
     <div className="rs__fcard">
@@ -45,6 +47,7 @@ function ForecastReviewCard({ review }) {
   );
 }
 
+// The new forecast: average, range and verdict.
 function ForecastOutlookCard({ outlook }) {
   const warn = outlook.verdict === "warn";
   const avg = pesoRound(outlook.avg);
@@ -65,6 +68,7 @@ function ForecastOutlookCard({ outlook }) {
   );
 }
 
+// The forecast slide. Takes: forecast slide data.
 export function ForecastSlide({ forecast }) {
   const { state, mode, chart, review, outlook } = forecast;
 

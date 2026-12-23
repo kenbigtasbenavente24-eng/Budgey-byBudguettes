@@ -2,6 +2,7 @@
 import { peso } from "../recapData";
 import { StarIcon } from "../icons";
 
+// Most logged item (or biggest buy). Takes: recap.
 export function FavoriteSlide({ recap }) {
   const f = recap.favorite;
   return (

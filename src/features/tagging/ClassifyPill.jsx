@@ -3,6 +3,7 @@
 const CONFIDENT = 0.85;
 
 // Small pill on the photo: what Budgey thinks it is, and how sure it is
+// Takes: the classifier's state.
 export default function ClassifyPill({ classification }) {
   if (!classification || classification.status === "error") return null;
 

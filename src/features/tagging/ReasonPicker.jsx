@@ -2,6 +2,7 @@
 import { REASONS } from "./reasons";
 
 // One button that cycles through the reasons.
+// Takes: which reason is chosen, and what a tap does.
 export default function ReasonPicker({ index, onCycle }) {
   const reason = REASONS[index];
   return (

@@ -9,11 +9,13 @@ const ORANGE = "#ee9a2f";
 const INK = "#140c07";
 const FONT = '"Poppins", system-ui, sans-serif';
 
+// Traces a box with rounded corners on the canvas.
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
+// Writes text on the canvas at x, y.
 function text(ctx, str, x, y, { size, weight = 600, color = INK, align = "left", spacing = 0 }) {
   ctx.font = `${weight} ${size}px ${FONT}`;
   ctx.fillStyle = color;
@@ -35,6 +37,7 @@ function fitSize(ctx, str, width, max, weight) {
   return size;
 }
 
+// Takes: the recap. Returns: the change since last month, as text.
 function trendText(recap) {
   if (recap.snapChange === null) return "First recap";
   if (recap.snapChange > 0) return `+${recap.snapChange}% logging`;
@@ -42,6 +45,7 @@ function trendText(recap) {
   return "Same pace";
 }
 
+// Draws the share picture. Takes: the recap. Returns: a promise of an image file.
 async function drawCard(recap) {
   // Make sure Poppins is ready before drawing, or the canvas uses a fallback
   try {
@@ -127,6 +131,8 @@ async function drawCard(recap) {
 }
 
 // Returns "shared", "downloaded", or "cancelled"
+// Takes: the recap.
+// Side effects: opens the share menu or downloads the image.
 export async function shareRecapCard(recap) {
   const blob = await drawCard(recap);
   const fileName = `budgey-${recap.year}-${String(recap.month).padStart(2, "0")}-recap.png`;

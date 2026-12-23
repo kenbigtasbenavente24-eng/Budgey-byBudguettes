@@ -3,6 +3,7 @@ import { peso } from "../recapData";
 
 const BAR_COLORS = ["#ee9a2f", "#c47a1c", "#8c6b3f", "#1f1712", "#1b7a3c"];
 
+// Spending per category. Takes: recap.
 export function BreakdownSlide({ recap }) {
   return (
     <div className="rs rs--cream">

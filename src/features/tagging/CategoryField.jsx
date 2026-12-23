@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "./useCategoryChoice";
 
+// Small up or down arrow.
 function Chevron({ up }) {
   return (
     <svg
@@ -49,6 +50,7 @@ export default function CategoryField({
     };
   }, [open]);
 
+  // Picks a category and closes the list.
   const choose = (c) => {
     chooseCategory(c);
     setOpen(false);

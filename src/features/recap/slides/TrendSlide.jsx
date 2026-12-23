@@ -2,6 +2,7 @@
 import { ArrowUp, ArrowDown } from "../icons";
 import { useCountUp } from "../useCountUp";
 
+// Change in number of photos since the month before. Takes: recap.
 export function TrendSlide({ recap }) {
   const change = recap.snapChange;
   const count = useCountUp(change === null ? recap.snaps : Math.abs(change));

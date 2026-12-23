@@ -1,6 +1,7 @@
 // src/features/gallery/DetailsCard.jsx
 import { formatPesoFull } from "../../shared/money";
 
+// Takes: a date string. Returns: "MM/DD/YYYY" style text.
 const formatDate = (iso) => {
   const d = new Date(iso);
   const mm = String(d.getMonth() + 1).padStart(2, "0");

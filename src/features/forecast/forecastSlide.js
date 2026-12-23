@@ -41,7 +41,9 @@ const SHORT_MONTHS = [
 ];
 
 const round2 = (n) => Math.round(n * 100) / 100;
+// Average of a list of numbers.
 const mean = (list) => list.reduce((t, x) => t + x, 0) / list.length;
+// Middle value of a list of numbers.
 const median = (list) => {
   const s = [...list].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
@@ -49,9 +51,11 @@ const median = (list) => {
 };
 
 // Calendar-day arithmetic (not milliseconds), so a daylight-saving change cannot move a week.
+// Takes: a date and a number. Returns: the date that many days later.
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 // "2027-04-01" -> local Date
+// Takes: "2027-04-01". Returns: a date.
 const parseDateKey = (key) => {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -111,12 +115,14 @@ export function monthTicks(slots) {
   return ticks;
 }
 
+// Takes: predictions and a week number. Returns: that week's amount, or null.
 const pointTotal = (points, k) => {
   const total = points?.[k]?.total;
   return Number.isFinite(total) ? total : null;
 };
 
 // Row of the slot list that holds a prediction, as { from, to } (inclusive), or null
+// Takes: chart weeks and a value name.
 function span(slots, field) {
   let from = -1;
   let to = -1;
@@ -131,6 +137,7 @@ function span(slots, field) {
 
 // How the weeks that have passed compare with the forecast made for them.
 // `weeksDone` = complete weeks since the forecast's due date.
+// Returns: the comparison details, or null if there is nothing to compare.
 function buildReview(record, entries, gridDue, weeksDone) {
   const points = record.result.forecast;
   const weeks = Math.min(weeksDone, points.length);

@@ -18,10 +18,12 @@ export const FORECAST_EVERY_MONTHS = 1; // after the first, a new forecast this 
 export const HORIZON_WEEKS = 4;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Adds a leading zero: 5 -> "05".
 const pad = (n) => String(n).padStart(2, "0");
 
 // Local YYYY-MM-DD. toISOString() would move the day back for users ahead of
 // UTC (midnight in the Philippines is the previous day in UTC).
+// Takes: a date. Returns: text.
 export const toDateKey = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
@@ -39,6 +41,7 @@ export const dayDiff = (a, b) =>
 
 // Every forecast date that has arrived by `now`, oldest first.
 // `startedAt` is when the user started (their first entry), as a date or ISO string.
+// Returns: a list of dates.
 export function dueDates(startedAt, now = new Date()) {
   const started = new Date(startedAt);
   // No start date yet (or an unreadable one): nothing is due. Without this,
@@ -57,6 +60,7 @@ export function dueDates(startedAt, now = new Date()) {
 // The forecast to generate now, or null. If several are overdue (the app was
 // not opened for months) only the latest matters. `savedKeys` are the
 // date keys (toDateKey) of forecasts that were already generated and saved.
+// Returns: a date or null.
 export function pendingDue(startedAt, savedKeys = [], now = new Date()) {
   // Only the newest due date counts. An older one that was skipped is never
   // generated later: it would be stale, and it would sit between the saved ones.
@@ -72,6 +76,7 @@ export function pendingDue(startedAt, savedKeys = [], now = new Date()) {
 // because recent habits matter more than the first few days. Weeks with no
 // spending are 0, not missing. Amounts are raw; the backend caps one-off
 // big purchases itself.
+// Takes: entries, start date, forecast date. Returns: list of weekly pesos.
 export function weeklyTotals(entries, startedAt, due) {
   const start = monthStart(new Date(startedAt));
   const weeks = Math.floor(dayDiff(start, due) / 7);
@@ -100,6 +105,7 @@ export function weeklyTotals(entries, startedAt, due) {
 // forecastSlideFor(): the new one, and last month's to compare with.)
 
 // The body for POST /v1/forecast
+// Takes: entries, start date, forecast date, weekly target.
 export function buildForecastRequest(entries, startedAt, due, targetWeekly) {
   const target = Number(targetWeekly);
   if (!(target > 0)) throw new Error("Set a target weekly spending first");

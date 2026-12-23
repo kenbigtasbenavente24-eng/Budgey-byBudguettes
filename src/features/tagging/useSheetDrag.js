@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 const COLLAPSED_PEEK = 66;
 
 // Lets the handle drag, tap or key-toggle the tag sheet out of the way.
+// Returns: the sheet's position and the handlers for the handle.
 export function useSheetDrag() {
   // Drag handle: pull the sheet down to see more of the photo
   const sheetRef = useRef(null);
@@ -14,9 +15,11 @@ export function useSheetDrag() {
   const [dragging, setDragging] = useState(false);
   const collapsed = offset > 0;
 
+  // Returns: how far down the sheet can go, in pixels.
   const maxOffset = () =>
     Math.max(0, (sheetRef.current?.offsetHeight ?? 0) - COLLAPSED_PEEK);
 
+  // Side effects: remembers where the drag began.
   const onDragStart = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
@@ -29,6 +32,7 @@ export function useSheetDrag() {
     setDragging(true);
   };
 
+  // Side effects: moves the sheet with your finger.
   const onDragMove = (e) => {
     const d = dragRef.current;
     if (!d) return;
@@ -38,6 +42,7 @@ export function useSheetDrag() {
     setOffset(d.offset);
   };
 
+  // Side effects: snaps the sheet up or down.
   const onDragEnd = () => {
     const d = dragRef.current;
     if (!d) return;
@@ -53,6 +58,7 @@ export function useSheetDrag() {
   };
 
   // Keyboard: Enter / Space on the handle toggles it too (it is a button)
+  // Keyboard version of tapping the handle.
   const onHandleKey = (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();

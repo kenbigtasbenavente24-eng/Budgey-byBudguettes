@@ -14,6 +14,8 @@ const SLIDE_MS = 6000; // how long each slide stays before moving on
 
 const SLIDE_MS_BY_KEY = { forecast: 10000 }; // the graph and its two notes take longer to read
 
+// Plays the recap slides. Takes: recap data, forecast data, close action.
+// Side effects: runs a timer and listens to the keyboard.
 export default function Recap({ recap, forecast, onClose }) {
   // The forecast slide only exists on forecast months. The current slide is kept
   // by name, not by number, so a forecast that arrives while the recap is open
@@ -44,6 +46,7 @@ export default function Recap({ recap, forecast, onClose }) {
   const index = Math.max(0, keys.indexOf(currentKey));
   const current = slides[index];
 
+  // Moves slides. Takes: +1 or -1.
   const go = (step) =>
     setCurrentKey((k) => {
       const list = keysRef.current;
@@ -65,10 +68,12 @@ export default function Recap({ recap, forecast, onClose }) {
     downAt.current = performance.now();
     setPaused(true);
   };
+  // Takes: direction. Returns: a function that unpauses and, after a quick tap, moves.
   const release = (step) => () => {
     setPaused(false);
     if (performance.now() - downAt.current < 250) go(step);
   };
+  // Ends a press without changing slide.
   const cancel = () => setPaused(false);
 
   return (

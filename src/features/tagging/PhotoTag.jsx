@@ -11,6 +11,7 @@ import "./PhotoTag.css";
 // Most digits before the decimal point: 7 digits = up to ₱9,999,999
 const MAX_WHOLE_DIGITS = 7;
 
+// Tag or edit screen. Takes: photo, classifier state, close and save actions.
 export default function PhotoTag({
   photo,
   initial,
@@ -36,6 +37,7 @@ export default function PhotoTag({
   const canSave = name.trim() && Number(amount) > 0 && category.trim();
 
   // Numbers and one decimal point only, max 7 digits and 2 decimal places
+  // Takes: the typing event. Side effects: updates the amount.
   const handleAmount = (e) => {
     const cleaned = e.target.value.replace(/[^0-9.]/g, "");
     const [rawWhole, ...rest] = cleaned.split(".");
@@ -43,8 +45,10 @@ export default function PhotoTag({
     setAmount(rest.length ? `${whole}.${rest.join("").slice(0, 2)}` : whole);
   };
 
+  // Moves to the next reason.
   const cycleReason = () => setReasonIndex((i) => (i + 1) % REASONS.length);
 
+  // Side effects: sends the details to onSave if the form is complete.
   const save = () => {
     if (!canSave) return;
     onSave?.({

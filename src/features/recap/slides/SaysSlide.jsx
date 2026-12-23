@@ -4,9 +4,11 @@ import { shareRecapCard } from "../recapShare";
 import { ShareIcon } from "../icons";
 import { ReasonPie } from "./ReasonPie";
 
+// Last slide: Budgey's message and pie chart. Takes: recap, close action.
 export function SaysSlide({ recap, onClose }) {
   const [status, setStatus] = useState("idle"); // idle | working | downloaded | error
 
+  // Side effects: makes the share card and updates the button text.
   const share = async () => {
     setStatus("working");
     try {

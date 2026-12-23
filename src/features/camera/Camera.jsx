@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import "./Camera.css";
 import icons from "../../shared/icons";
 
+// Camera screen. Takes: what to do with a photo, how to open the gallery, the latest photo.
+// Side effects: turns the camera on; turns it off when you leave.
 export default function Camera({ onCapture, onOpenGallery, latestPhoto }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -10,6 +12,7 @@ export default function Camera({ onCapture, onOpenGallery, latestPhoto }) {
   const [cameraError, setCameraError] = useState(false);
 
   // Photo picked from the upload button
+  // Takes: the file input event. Side effects: passes the chosen photo on.
   const handleUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -60,9 +63,11 @@ export default function Camera({ onCapture, onOpenGallery, latestPhoto }) {
     };
   }, [facing]);
 
+  // Switches between front and back camera.
   const flipCamera = () =>
     setFacing((f) => (f === "environment" ? "user" : "environment"));
 
+  // Side effects: captures the current video picture and passes it on.
   const takePhoto = () => {
     const video = videoRef.current;
     if (!video || cameraError || !video.videoWidth) return;

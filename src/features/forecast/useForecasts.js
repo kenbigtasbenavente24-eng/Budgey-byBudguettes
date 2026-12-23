@@ -14,6 +14,8 @@ import { buildForecastRequest, pendingDue, toDateKey } from "./forecast";
 import { saveForecasts } from "../../storage";
 import { isForecastRecord } from "../../storage/forecastStore";
 
+// Takes: entries, settings, saved forecasts. Returns: all forecasts.
+// Side effects: may call the backend and saves what comes back.
 export function useForecasts(entries, { startedAt, targetWeekly }, saved) {
   const [forecasts, setForecasts] = useState(saved);
   const inFlight = useRef(new Set()); // due dates being requested right now

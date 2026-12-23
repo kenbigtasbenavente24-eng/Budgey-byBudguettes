@@ -12,11 +12,13 @@ import {
 
 // One dropdown row: shows the chosen value, opens a list of options inline.
 // Options are { value, label, dot?, disabled? }. "All" (null) is always first.
+// Takes: the choices and the chosen one. Returns: the row on screen.
 function Dropdown({ id, title, options, value, open, onToggle, onPick }) {
   const chosen = options.find((o) => o.value === value);
   const label = chosen ? chosen.label : "All";
   const menuId = `fsheet-menu-${id}`;
 
+  // Chooses an option. Takes: its value.
   const pick = (next) => {
     onPick(next);
     onToggle(); // close this dropdown
@@ -86,7 +88,9 @@ export default function FilterSheet({ entries, filter, resultCount, onChange, on
     if (open) document.getElementById(`fsheet-menu-${open}`)?.scrollIntoView({ block: "nearest" });
   }, [open]);
 
+  // Takes: a dropdown name. Returns: a function that opens or closes it.
   const toggle = (id) => () => setOpen((cur) => (cur === id ? null : id));
+  // Takes: a filter name. Returns: a function that changes that filter.
   const set = (key) => (value) => onChange({ ...filter, [key]: value });
 
   // Escape closes an open dropdown first; the Gallery only sees it if none is open

@@ -1,10 +1,12 @@
 // src/features/recap/useCountUp.js
 import { useEffect, useState } from "react";
 
+// Has the user asked for less animation? Returns: true or false.
 export const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 // Counts from 0 to `target` when the slide appears
+// Takes: the final number and time in ms. Returns: the number to show now.
 export function useCountUp(target, ms = 1000) {
   const [value, setValue] = useState(0);
 

@@ -23,21 +23,25 @@ export const REASONS = ["Need", "Reward", "Want"];
 export const EMPTY_FILTER = Object.freeze({ year: null, month: null, category: null, reason: null });
 
 // "Has the user chosen something?" (month 0 is January, so 0 counts as chosen)
+// Takes: a filter value. Returns: true or false.
 const isSet = (value) => value !== null && value !== undefined;
 
 // ---- Dates -----------------------------------------------------------------
 
 // A "year-month" key like "2026-9", used to total spending by month
+// Takes: a date string. Returns: the key.
 export const monthKeyOf = (iso) => {
   const d = new Date(iso);
   return `${d.getFullYear()}-${d.getMonth()}`;
 };
 
+// Takes: a month key. Returns: { year, month }.
 const parseKey = (key) => {
   const [year, month] = key.split("-").map(Number);
   return { year, month };
 };
 
+// Takes: a month key. Returns: its month number (0 is January).
 const monthIndex = (key) => {
   const { year, month } = parseKey(key);
   return year * 12 + month;
@@ -59,6 +63,7 @@ export function monthLabel(key, now = new Date()) {
 // can still switch to another value.) Example: with June chosen, Category lists
 // only what was logged in June.
 const DIMENSIONS = ["year", "month", "category", "reason"];
+// Entries that pass every filter except the named one.
 const matchingOthers = (entries, filter, dimension) =>
   applyFilter(entries, { ...filter, [dimension]: null });
 
@@ -116,8 +121,10 @@ export function reasonOptions(entries, filter = EMPTY_FILTER) {
 
 // ---- Applying a filter -------------------------------------------------------
 
+// Takes: the filter. Returns: how many choices are set.
 export const countActive = (filter) => Object.values(filter).filter(isSet).length;
 
+// Keeps only entries matching the filter. Takes: entries, filter.
 export function applyFilter(entries, filter) {
   if (countActive(filter) === 0) return entries;
   return entries.filter((e) => {
