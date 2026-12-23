@@ -17,6 +17,53 @@
 (function () {
   const KEY = "budgey:entries";
 
+  // Where the app keeps its entries: IndexedDB once it has migrated (see
+  // src/storage/db.js), otherwise localStorage.
+  const done = (req) => new Promise((ok, fail) => {
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  });
+
+  async function openStore() {
+    if ((await indexedDB.databases()).some((d) => d.name === "budgey")) {
+      const db = await done(indexedDB.open("budgey"));
+      const has = db.objectStoreNames.contains("kv");
+      if (has && (await done(db.transaction("kv").objectStore("kv").get("migrated")))) return db;
+      db.close();
+    }
+    return null;
+  }
+
+  // Replaces the "seed-" entries with `fake`, keeping the real ones
+  async function replaceSeed(fake) {
+    const isReal = (e) => !String(e.id).startsWith("seed-");
+    const newestFirst = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+    const db = await openStore();
+    if (!db) {
+      const real = JSON.parse(localStorage.getItem(KEY) || "[]").filter(isReal);
+      localStorage.setItem(KEY, JSON.stringify([...fake, ...real].sort(newestFirst)));
+      return;
+    }
+    const added = await Promise.all(
+      fake.map(async (e) => ({ ...e, photo: await (await fetch(e.photo)).blob() }))
+    );
+    const tx = db.transaction(["entries", "kv"], "readwrite");
+    const table = tx.objectStore("entries");
+    const request = table.getAll();
+    request.onsuccess = () => {
+      const all = request.result;
+      all.filter((e) => !isReal(e)).forEach((e) => table.delete(e.id));
+      added.forEach((e) => table.put(e));
+      const order = [...added, ...all.filter(isReal)].sort(newestFirst).map((e) => e.id);
+      tx.objectStore("kv").put({ key: "order", value: order });
+    };
+    await new Promise((ok, fail) => {
+      tx.oncomplete = ok;
+      tx.onabort = () => fail(tx.error);
+    });
+    db.close();
+  }
+
   // Deterministic random numbers, so you get the same data every run
   function rng(seed) {
     return function () {
@@ -105,7 +152,7 @@
     return entries;
   }
 
-  window.budgeySeedLong = function (months = 4) {
+  window.budgeySeedLong = async function (months = 4) {
     if (!Number.isInteger(months) || months < 1) {
       console.log("Pass a whole number of months, like budgeySeedLong(6).");
       return;
@@ -116,20 +163,18 @@
       console.log("No entries were generated.");
       return;
     }
-    const real = JSON.parse(localStorage.getItem(KEY) || "[]").filter((e) => !String(e.id).startsWith("seed-"));
     try {
-      localStorage.setItem(KEY, JSON.stringify([...fake, ...real].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))));
+      await replaceSeed(fake);
     } catch (err) {
-      console.log("localStorage is full. Try fewer months, or lower PHOTO_SIZE at the top of the script.", err);
+      console.log("Could not save (storage full?). Try fewer months, or lower PHOTO_SIZE at the top of the script.", err);
       return;
     }
     const first = fake.reduce((a, e) => (e.createdAt < a ? e.createdAt : a), fake[0].createdAt);
     console.log(`Seeded ${fake.length} fake entries over ${months} months, first one on ${first.slice(0, 10)}. Reload the page.`);
   };
 
-  window.budgeySeedClear = function () {
-    const kept = JSON.parse(localStorage.getItem(KEY) || "[]").filter((e) => !String(e.id).startsWith("seed-"));
-    localStorage.setItem(KEY, JSON.stringify(kept));
+  window.budgeySeedClear = async function () {
+    await replaceSeed([]);
     console.log("Removed fake entries. Reload the page.");
   };
 
@@ -138,4 +183,5 @@
 })();
 
 //Pag maga tanggal ka ng previous forecast to make a new one if that makes sense
-//localStorage.removeItem("budgey:forecasts");
+//indexedDB.open("budgey").onsuccess = (e) =>
+//  e.target.result.transaction("kv", "readwrite").objectStore("kv").put({ key: "forecasts", value: {} });

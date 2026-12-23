@@ -9,7 +9,7 @@
 //                  first entry. It is set once and never recomputed, so
 //                  deleting old entries does not move the forecast schedule.
 
-import { MAX_WHOLE_DIGITS } from "../shared/money";
+import { MAX_WHOLE_DIGITS } from "../shared/money.js";
 
 export const SETTINGS_KEY = "budgey:settings";
 

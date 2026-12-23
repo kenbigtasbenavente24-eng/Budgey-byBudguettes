@@ -1,6 +1,6 @@
 // src/storage/entryStore.js
 // The saved entries, kept in localStorage.
-import { migrateEntries } from "../shared/categories";
+import { migrateEntries } from "../shared/categories.js";
 
 const STORAGE_KEY = "budgey:entries";
 
