@@ -1,7 +1,6 @@
 # Budgey backend
 
-Stateless FastAPI service. No database, no accounts, no photo storage: photos and
-embeddings live on the device. The server only runs the ML parts.
+A stateless FastAPI service: no database, no accounts, no stored photos.
 
 ## Run
 
@@ -11,45 +10,40 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0
 ```
 
-Docs: http://localhost:8000/docs
+API docs: http://localhost:8000/docs
 
 ## Test
 
 ```bash
 pytest
+python -m tests.backtest_forecast   # scores the forecast on made-up data
 ```
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/health` | Liveness + which embedder is loaded |
-| POST | `/v1/embed` | Multipart `file` (compressed thumbnail) -> CNN embedding |
-| POST | `/v1/match` | Embedding + the app's stored embeddings -> best matches (optional; can also be done on-device) |
-| POST | `/v1/forecast` | ARIMA weekly forecast. Returns 501 until implemented |
+| GET | `/health` | Status, version and classifier name |
+| POST | `/v1/classify` | Photo (`file`, up to 5 MB) to category and confidence |
+| POST | `/v1/match` | Compares an embedding with ones sent by the caller. The app does not use it yet |
+| POST | `/v1/forecast` | Weekly spending forecast |
 
-Flow for a new photo: app sends thumbnail to `/embed`, then compares the embedding
-to its stored ones (locally or via `/match`). On a match above the threshold it
-autofills name and category; otherwise the user enters them and the app saves the
-new embedding.
+**Classifier:** a fine-tuned ResNet18 (`budgey_classifier_v1.2.pt`). Classes: clothing, drinks, food, others, shoes. Below 0.85 confidence the answer is `others`.
 
-## Where to plug things in
+**Forecast:** takes `weekly_totals`, `horizon` (default 4) and `target_weekly`. It uses the last 26 weeks and ARIMA(0,1,1), or a moving average with fewer than 10 weeks. The verdict is `warn` or `keep_it_up`.
 
-- **CNN**: `app/ml/embedder.py`. `PlaceholderEmbedder` is a colour-grid stub for
-  wiring only. Replace `get_embedder()` with the trained model (TFLite or PyTorch,
-  still undecided); keep the `Embedder` interface.
-- **ARIMA**: `app/routers/forecast.py` (postponed).
-- **Settings**: env vars `BUDGEY_MAX_UPLOAD_BYTES`, `BUDGEY_MATCH_THRESHOLD`,
-  `BUDGEY_ALLOWED_ORIGINS` (see `.env.example`).
+## Settings
+
+`BUDGEY_MAX_UPLOAD_BYTES`, `BUDGEY_MATCH_THRESHOLD` (for `/v1/match` only) and `BUDGEY_ALLOWED_ORIGINS`. See `.env.example`.
 
 ## Layout
 
 ```
 app/
-  main.py          app + CORS + routers
-  config.py        env-based settings
-  schemas.py       request/response models
-  routers/         health, embed, match, forecast
-  ml/              embedder (swap point), similarity
-tests/test_api.py
+  main.py      app, CORS, routers
+  config.py    settings from environment variables
+  schemas.py   request and response shapes
+  routers/     health, embed (classify), match, forecast
+  ml/          embedder.py (classifier), similarity.py
+tests/         test_api.py, backtest_forecast.py
 ```
