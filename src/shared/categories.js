@@ -30,11 +30,14 @@ const LEGACY_NAMES = {
   drinks: "Beverages", // Nov 7
 };
 
+// Is this one of the dropdown categories?
+// Takes: a name. Returns: true or false.
 export const isListedCategory = (name) => CATEGORIES.includes(name);
 
 // The name to show and to total by. Matching ignores case and extra spaces, so
 // a typed "food" counts as Food. Names it does not know (the user's own
 // "Other" names) are returned as typed. An empty name counts as "Other".
+// Takes: a name. Returns: the cleaned-up name.
 export function normalizeCategory(name) {
   const trimmed = String(name ?? "").trim();
   if (!trimmed) return OTHER;
@@ -46,6 +49,7 @@ export function normalizeCategory(name) {
 // "person", "Person" and "person " would be three categories. This makes them
 // one: names that differ only by capital letters or extra spaces get the
 // spelling used most often (on a tie, the one used first).
+// Takes: the list of entries. Returns: the list with one spelling per name.
 export function unifyCategoryNames(entries) {
   if (!Array.isArray(entries)) return entries;
   const tidy = (name) => normalizeCategory(name).replace(/\s+/g, " ");
@@ -88,6 +92,7 @@ export function unifyCategoryNames(entries) {
 // Drinks) and merge spellings of the user's own names (see unifyCategoryNames).
 // Safe to run on every load and every save: an entry that is already current
 // is returned as the same object, and when nothing changed the same array comes back.
+// Takes: the list of entries. Returns: the cleaned-up list. Does not save anything.
 export function migrateEntries(entries) {
   if (!Array.isArray(entries)) return entries;
   let changed = false;

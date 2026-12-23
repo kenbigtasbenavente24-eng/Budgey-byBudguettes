@@ -5,6 +5,8 @@ import { saveEntries } from "../storage";
 
 // The list of entries (newest first) and the ways to change it. Every change
 // is saved to storage.
+// Takes: the entries loaded at startup.
+// Returns: the entries and functions to add, edit, delete and replace them.
 export function useEntries(saved) {
   const [entries, setEntries] = useState(saved);
 
@@ -13,6 +15,7 @@ export function useEntries(saved) {
   }, [entries]);
 
   // Adds a tagged entry (photo already shrunk). Returns its createdAt.
+  // Takes: the tagged details and photo. Side effects: updates the list, which saves it.
   const addEntry = (entry) => {
     const createdAt = new Date().toISOString();
     // migrateEntries makes a newly typed category use the spelling already in use
@@ -30,6 +33,7 @@ export function useEntries(saved) {
   };
 
   // Changes the tagged details of one entry; photo, id and date stay.
+  // Takes: the entry's id and new details. Side effects: updates and saves the list.
   const updateEntry = (id, changes) =>
     setEntries((prev) =>
       migrateEntries(
@@ -47,6 +51,8 @@ export function useEntries(saved) {
       )
     );
 
+  // Removes one entry.
+  // Takes: its id. Returns: nothing. Side effects: updates and saves the list.
   const deleteEntry = (id) =>
     setEntries((prev) => prev.filter((e) => e.id !== id));
 

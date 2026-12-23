@@ -19,6 +19,7 @@ let queue = Promise.resolve(); // saves run one at a time, in order
 
 // Read once at startup. Resolves to { entries, settings, forecasts }. Rejects
 // only if the data has moved to IndexedDB and can't be read from there.
+// Side effects: may migrate old data into IndexedDB.
 export async function loadData() {
   useDb = false;
   try {
@@ -60,6 +61,8 @@ export async function loadData() {
 }
 
 // The app would overwrite entries it can't read, so set a copy aside first
+// Takes: nothing. Returns: nothing.
+// Side effects: may write "budgey:entries.unreadable" to localStorage.
 function keepUnreadableEntries() {
   const raw = localStorage.getItem("budgey:entries");
   try {
@@ -69,12 +72,17 @@ function keepUnreadableEntries() {
   }
 }
 
+// Makes a save wait for the one before it, so they never overlap.
+// Takes: a function that saves. Returns: a promise that resolves when it is done.
+// Side effects: a failed save is logged, not thrown.
 function enqueue(task) {
   queue = queue.then(task).catch((err) => console.warn("Could not save:", err));
   return queue;
 }
 
 // Saves the whole list: writes new and changed entries, removes deleted ones.
+// Takes: the whole list. Returns: a promise.
+// Side effects: changes the database (or localStorage) and frees deleted photos.
 export function saveEntries(entries) {
   if (!useDb) return enqueue(() => oldEntries.saveEntries(entries));
   return enqueue(async () => {
@@ -92,12 +100,16 @@ export function saveEntries(entries) {
   });
 }
 
+// Saves the settings.
+// Takes: the settings object. Returns: a promise. Side effects: replaces what was saved.
 export function saveSettings(settings) {
   return enqueue(() =>
     useDb ? db.kv.put({ key: "settings", value: settings }) : oldSettings.saveSettings(settings)
   );
 }
 
+// Saves the forecasts.
+// Takes: all forecasts. Returns: a promise. Side effects: replaces what was saved.
 export function saveForecasts(forecasts) {
   return enqueue(() =>
     useDb ? db.kv.put({ key: "forecasts", value: forecasts }) : oldForecasts.saveForecasts(forecasts)

@@ -7,6 +7,7 @@ import { loadForecasts } from "./forecastStore.js";
 import { loadSettings } from "./settingsStore.js";
 
 // Throws if the saved entries can't be read, so they are never treated as empty
+// Takes: nothing. Returns: the old entries, each with a unique id.
 function readOldEntries() {
   const raw = localStorage.getItem("budgey:entries");
   const list = raw ? JSON.parse(raw) : [];
@@ -21,6 +22,8 @@ function readOldEntries() {
 }
 
 // Same fields, and for photos the same bytes
+// Checks that a copied entry matches the original.
+// Takes: the database record and the old entry. Returns: a promise of true or false.
 async function sameEntry(saved, old) {
   if (!saved) return false;
   const { photo: a, ...savedRest } = saved;
@@ -37,6 +40,8 @@ async function sameEntry(saved, old) {
 
 // Copies everything, reads it back, and marks the migration done only if it
 // matches. Throws otherwise; the next app start tries again.
+// Takes: nothing. Returns: a promise.
+// Side effects: replaces the database contents; never changes localStorage.
 export async function migrate() {
   const entries = readOldEntries();
   const records = entries.map(toRecord);

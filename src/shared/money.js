@@ -20,17 +20,21 @@ const UNITS = [
 
 const SHORT_FROM = 100000; // from here on, use K / M / B
 
+// Writes a number with commas, Philippine style.
+// Takes: number, most decimals to show. Returns: text.
 const inPh = (n, maxDecimals) =>
   n.toLocaleString("en-PH", {
     minimumFractionDigits: 0,
     maximumFractionDigits: maxDecimals,
   });
 
+// The exact amount. Takes: a number. Returns: text like "₱12,345.67".
 export function formatPesoFull(value) {
   const n = Number(value);
   return "₱" + inPh(Number.isFinite(n) ? n : 0, 2);
 }
 
+// The short amount. Takes: a number. Returns: text like "₱12,346" or "₱1.2M".
 export function formatPeso(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return "₱0";

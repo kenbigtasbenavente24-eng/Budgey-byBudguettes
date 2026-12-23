@@ -12,6 +12,8 @@ import { useEntries } from "./shared/useEntries";
 import { oldestEntryDate } from "./storage/settingsStore";
 
 // Decides which screen is showing and connects the screens to the data.
+// Takes: data = { entries, settings, forecasts } from storage.
+// Returns: the current screen.
 export default function App({ data }) {
   const [screen, setScreen] = useState("camera");
   const [editing, setEditing] = useState(null);
@@ -21,6 +23,8 @@ export default function App({ data }) {
   const forecasts = useForecasts(entries, settings, data.forecasts);
 
   // Shrinks and stores a newly tagged photo, then shows the gallery
+  // Takes: details and photo from the tag screen.
+  // Side effects: saves the entry and may set the start date.
   const saveEntry = async (entry) => {
     const photo = await shrinkPhoto(entry.photo);
     const createdAt = addEntry({ ...entry, photo });
@@ -29,12 +33,15 @@ export default function App({ data }) {
     setScreen("gallery");
   };
 
+  // Saves edits to the entry being edited.
+  // Takes: the new details. Side effects: updates it and closes the edit screen.
   const saveChanges = (changes) => {
     updateEntry(editing.id, changes);
     setEditing(null);
   };
 
   // Dev only: replaces all entries with the ones in the chosen seed folder
+  // Takes: the chosen files. Returns: a promise of how many entries were imported.
   const handleImportSeed = async (fileList) => {
     if (!import.meta.env.DEV) return 0;
     const imported = await importSeedFolder(fileList);
