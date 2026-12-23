@@ -6,6 +6,34 @@ A spending tracker. Take or upload a photo of something you bought, tag it (name
 - **Backend:** FastAPI in `backend/`, for the photo classifier and the forecast. See `backend/README.md`.
 - **Data:** IndexedDB in your browser, through Dexie.
 
+## What changed in the refactor
+
+Features and looks stayed the same. The code underneath was reorganized.
+
+### Summary
+
+| Area | Before | After |
+|---|---|---|
+| Layout | screens and helpers mixed in `src/` | grouped by feature, plus `shared/` and `storage/` |
+| `App.jsx` | screens, saving, resizing and classifier calls | switches screens and connects them to data |
+| `Recap.jsx` | about 550 lines | 123; one file per slide |
+| `Phototag.jsx` | about 390 lines | renamed `PhotoTag.jsx`, 131; form parts and hooks split out |
+| `Gallery.jsx` | about 370 lines | 148; header, grid, details and viewer split out |
+| Storage | `localStorage`, photos as text | IndexedDB (Dexie), photos as Blobs |
+| Tests | 30 | 42: added categories, money, filters, recap data and migration |
+| Lint | 1 error in the recap pie chart | fixed |
+| Comments | some functions unexplained | plain-language comments on functions |
+
+### Behavior differences
+
+- Saved data is read before the app first appears.
+- Data now moves to the database on first start (see **Data** below).
+- If the database can't be opened after the move, the app shows a message instead of old data.
+- If old saved entries are unreadable, a copy is kept under `budgey:entries.unreadable`.
+- `budgeyfill.js` writes to the database once your data has moved.
+- The unused `App.css` was deleted.
+- New libraries: `dexie`, and `fake-indexeddb` for tests.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) (LTS).
@@ -38,17 +66,56 @@ The backend address comes from `VITE_API_URL` (default `http://localhost:8000`, 
 
 ## Folders
 
-```
-src/
-  App.jsx, main.jsx, index.css
-  features/
-    camera/  tagging/  gallery/  recap/  forecast/  settings/
-  shared/    backend calls, categories, money, icons, photo resizing, entry list
-  storage/   database, migration, loading and saving
-  assets/    icons and images
-```
+`App.jsx` chooses the screen and `main.jsx` loads saved data before starting it. `index.css` holds global styles and `assets/` the icons and images.
 
-Each component sits beside its CSS. Smaller parts of a screen share the screen's CSS file. Tests are next to the code they test.
+### `src/features/`
+
+| Folder | File | Job |
+|---|---|---|
+| `camera` | `Camera.jsx` | live camera, flip, shutter, upload |
+| `tagging` | `PhotoTag.jsx` | the tag and edit form |
+| | `CategoryField.jsx`, `ReasonPicker.jsx`, `ClassifyPill.jsx` | parts of the form |
+| | `useCapture.js` | the new photo and the classifier call |
+| | `useCategoryChoice.js`, `useSheetDrag.js`, `reasons.js` | category autofill, sheet dragging, reason list |
+| `gallery` | `Gallery.jsx` | the gallery screen |
+| | `SpendingSummary.jsx`, `RecapBanner.jsx`, `MonthSection.jsx` | header, recap button, photo grid |
+| | `DetailsCard.jsx`, `PhotoViewer.jsx`, `DeleteConfirm.jsx` | opening and deleting a photo |
+| | `FilterSheet.jsx`, `galleryFilter.js`, `galleryData.js` | filters and totals |
+| `recap` | `Recap.jsx`, `slides/` | slide player and the slides |
+| | `recapData.js`, `recapShare.js` | recap numbers and share card |
+| | `icons.jsx`, `useCountUp.js` | icons and counting animation |
+| `forecast` | `forecast.js`, `useForecasts.js` | when a forecast is due, and fetching it |
+| | `forecastSlide.js`, `ForecastChart.jsx` | forecast slide numbers and chart |
+| `settings` | `Settings.jsx`, `useSettings.js`, `seedImporter.js` | weekly target and dev importer |
+
+### `src/shared/`
+
+| File | Job |
+|---|---|
+| `api.js` | backend calls |
+| `categories.js` | category names and cleanup |
+| `money.js`, `image.js` | peso formatting, photo resizing |
+| `useEntries.js` | add, edit and delete entries |
+| `icons.js` | icon file list |
+
+### `src/storage/`
+
+| File | Job |
+|---|---|
+| `index.js` | the app loads and saves through here |
+| `db.js` | database tables |
+| `migrate.js` | copies and checks old data |
+| `photos.js` | converts photos to and from Blobs |
+| `entryStore.js`, `settingsStore.js`, `forecastStore.js` | `localStorage` reading for migration and fallback, plus input checks |
+
+### How a photo is saved
+
+1. `Camera.jsx` hands the photo to `useCapture.js`, which also asks the classifier for a category.
+2. `PhotoTag.jsx` collects the details.
+3. `App.jsx` shrinks the photo and `useEntries.js` adds the entry.
+4. `storage/index.js` writes it to the database.
+
+Each component sits beside its CSS. Smaller parts of a screen share the screen's CSS. Tests sit next to the code they test.
 
 ## Data
 
