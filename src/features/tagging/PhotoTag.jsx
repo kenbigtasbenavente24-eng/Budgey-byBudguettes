@@ -2,8 +2,7 @@
 import { useState } from "react";
 import CategoryField from "./CategoryField";
 import ClassifyPill from "./ClassifyPill";
-import ReasonPicker from "./ReasonPicker";
-import { REASONS } from "./reasons";
+import ReasonPicker, { TilePicker } from "./ReasonPicker";
 import { useCategoryChoice } from "./useCategoryChoice";
 import { useSheetDrag } from "./useSheetDrag";
 import "./PhotoTag.css";
@@ -29,12 +28,9 @@ export default function PhotoTag({
   const { category } = categoryChoice;
   const { sheetRef, offset, dragging, collapsed, handleProps } = useSheetDrag();
 
-  const [reasonIndex, setReasonIndex] = useState(
-    Math.max(0, REASONS.findIndex((r) => r.label === initial?.reason))
-  );
-
-  const reason = REASONS[reasonIndex];
-  const canSave = name.trim() && Number(amount) > 0 && category.trim();
+  const [reason, setReason] = useState(initial?.reason ?? "Need");
+  const [tile, setTile] = useState(initial?.tile ?? null);
+  const canSave = Number(amount) > 0 && category.trim();
 
   // Numbers and one decimal point only, max 7 digits and 2 decimal places
   // Takes: the typing event. Side effects: updates the amount.
@@ -45,18 +41,16 @@ export default function PhotoTag({
     setAmount(rest.length ? `${whole}.${rest.join("").slice(0, 2)}` : whole);
   };
 
-  // Moves to the next reason.
-  const cycleReason = () => setReasonIndex((i) => (i + 1) % REASONS.length);
-
   // Side effects: sends the details to onSave if the form is complete.
   const save = () => {
     if (!canSave) return;
     onSave?.({
       photo,
-      name: name.trim(),
+      name: name.trim() || category.trim(),
       amount: Number(amount),
       category: category.trim(),
-      reason: reason.label,
+      reason,
+      tile,
     });
   };
 
@@ -81,27 +75,19 @@ export default function PhotoTag({
           aria-label={collapsed ? "Show the form" : "Hide the form to see the photo"}
         />
 
+        {/* inert: while the sheet is pulled down, its fields can't be tabbed to */}
+        <div className="sheet__body" inert={collapsed}>
         <div className="sheet__top">
-          <span className="sheet__pill">TAG THIS PHOTO</span>
-          <button className="sheet__close" onClick={onClose} aria-label="Close">
+          <div>
+            <h2 className="sheet__title">What was going on?</h2>
+            <p className="sheet__sub">Pick the closest one, or skip.</p>
+          </div>
+          <button type="button" className="sheet__close" onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
 
-        {/* inert: while the sheet is pulled down, its fields can't be tabbed to */}
-        <div className="sheet__body" inert={collapsed}>
-        <h2 className="sheet__title">What did you get?</h2>
-
-        {/* Item name */}
-        <label className="field">
-          <span className="field__label">ITEM NAME</span>
-          <input
-            className="box"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Capybara Squishy"
-          />
-        </label>
+        <TilePicker tile={tile} onTile={setTile} />
 
         <div className="row">
           {/* Amount */}
@@ -124,7 +110,13 @@ export default function PhotoTag({
         </div>
 
         {/* Reason */}
-        <ReasonPicker index={reasonIndex} onCycle={cycleReason} />
+        <ReasonPicker reason={reason} onReason={setReason} />
+
+        <label className="name-field">
+          <span aria-hidden="true">+</span>
+          <input value={name} onChange={(e) => setName(e.target.value)}
+            placeholder="Add an item name (optional)" aria-label="Item name (optional)" />
+        </label>
 
         <button className="sheet__save" onClick={save} disabled={!canSave}>
           {submitLabel}

@@ -2,11 +2,14 @@
 import icons from "../../shared/icons";
 import { formatPeso, formatPesoFull } from "../../shared/money";
 
+import { reasonLabel } from "../tagging/reasons";
+
 const REASON_ORDER = ["Need", "Reward", "Want"];
 
 // The gallery header: action buttons, total, top stat and the split by reason.
 export default function SpendingSummary({
   heading,
+  compare,
   stats,
   top,
   activeCount,
@@ -47,10 +50,13 @@ export default function SpendingSummary({
 
       <p className="gallery__label">{heading}</p>
       <div className="gallery__total">
-        <strong title={formatPesoFull(stats.total)}>{formatPeso(stats.total)}</strong>
+        <div>
+          <strong title={formatPesoFull(stats.total)}>{formatPeso(stats.total)}</strong>
+          {compare && <small className="gallery__compare">{compare}</small>}
+        </div>
         <div className="gallery__top">
-          <b title={top.value}>{top.value}</b>
           <span>{top.caption}</span>
+          <b title={top.value}>{top.value}</b>
         </div>
       </div>
 
@@ -73,7 +79,7 @@ export default function SpendingSummary({
         {REASON_ORDER.map((r) => (
           <li key={r}>
             <i className={`dot dot--${r.toLowerCase()}`} />
-            {r}
+            {reasonLabel(r)}
           </li>
         ))}
       </ul>

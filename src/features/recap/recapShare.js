@@ -17,6 +17,7 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // Writes text on the canvas at x, y.
 function text(ctx, str, x, y, { size, weight = 600, color = INK, align = "left", spacing = 0 }) {
+  if (ctx.hideAmounts) str = String(str).replace(/₱[\d,.]+/g, "₱•••");
   ctx.font = `${weight} ${size}px ${FONT}`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
@@ -62,6 +63,7 @@ async function drawCard(recap) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
+  ctx.hideAmounts = recap.hideAmounts;
 
   ctx.fillStyle = ORANGE;
   ctx.fillRect(0, 0, W, H);

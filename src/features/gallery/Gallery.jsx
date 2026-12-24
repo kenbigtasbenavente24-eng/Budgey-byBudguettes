@@ -1,4 +1,5 @@
 // src/features/gallery/Gallery.jsx
+import { formatPeso } from "../../shared/money";
 import { useEffect, useMemo, useState } from "react";
 import "./Gallery.css";
 import icons from "../../shared/icons";
@@ -8,6 +9,7 @@ import PhotoViewer from "./PhotoViewer";
 import RecapBanner from "./RecapBanner";
 import SpendingSummary from "./SpendingSummary";
 import { groupByMonth, spendingStats } from "./galleryData";
+import { reasonLabel } from "../tagging/reasons";
 import Recap from "../recap/Recap";
 import { buildRecap } from "../recap/recapData";
 import { forecastSlideFor } from "../forecast/forecastSlide";
@@ -16,6 +18,8 @@ import {
   EMPTY_FILTER,
   applyFilter,
   countActive,
+  monthLabel,
+  repeatNumbers,
   pruneFilter,
   summaryLabel,
   topStat,
@@ -43,12 +47,45 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
   const groups = useMemo(() => groupByMonth(visible), [visible]);
   const stats = useMemo(() => spendingStats(visible), [visible]);
 
+  // With no filter (or just the current month) the header covers this month only.
+  const today = new Date();
+  const thisMonth = Object.entries(activeFilter).every(([k, v]) =>
+    v === null ||
+    (k === "month" && Number(v) === today.getMonth() + 1) ||
+    (k === "year" && Number(v) === today.getFullYear()));
+  const inMonth = (e, d) => {
+    const c = new Date(e.createdAt);
+    return c.getFullYear() === d.getFullYear() && c.getMonth() === d.getMonth();
+  };
+  const headEntries = thisMonth ? entries.filter((e) => inMonth(e, today)) : visible;
+
+  // Same day last month, or its last day if that month is shorter.
+  const lastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+  const then = new Date(today.getFullYear(), today.getMonth() - 1, Math.min(today.getDate(), lastDay));
+  const earlier = thisMonth
+    ? entries.filter((e) => inMonth(e, then) && new Date(e.createdAt).getDate() <= then.getDate())
+    : [];
+  const compare = earlier.length
+    ? `vs ${formatPeso(spendingStats(earlier).total)} by ${then.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+    : null;
+
   // Header text. The small stat shows whatever you are not filtering by.
   const heading = useMemo(() => summaryLabel(activeFilter, new Date()), [activeFilter]);
-  const top = useMemo(
-    () => topStat(visible, activeFilter, new Date()),
-    [visible, activeFilter]
-  );
+  const counts = {};
+  headEntries.forEach((e) => e.tile && (counts[e.tile] = (counts[e.tile] || 0) + 1));
+  const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const top = best ? { value: best[0], caption: "Top reason" }
+    : headEntries.length ? topStat(headEntries, activeFilter, today)
+    : { value: "None yet", caption: "Top reason" };
+  const repeats = useMemo(() => repeatNumbers(entries), [entries]);
+  const now = new Date();
+  const chips = Object.entries(activeFilter).filter(([, v]) => v !== null).map(([k, v]) => ({
+    key: k,
+    label: k === "month" ? monthLabel(`${activeFilter.year ?? now.getFullYear()}-${v}`, now)
+      : k === "why" ? v[0] + (v.length > 1 ? ` +${v.length - 1}` : "")
+      : k === "reason" ? reasonLabel(v)
+      : k === "repeats" ? "Repeats only" : String(v),
+  }));
 
   // Escape closes the newest layer first
   useEffect(() => {
@@ -74,8 +111,9 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
   return (
     <main className="gallery">
       <SpendingSummary
-        heading={heading}
-        stats={stats}
+        heading={thisMonth ? "This month so far" : heading}
+        compare={compare}
+        stats={spendingStats(headEntries)}
         top={top}
         activeCount={countActive(activeFilter)}
         onNavigate={onNavigate}
@@ -84,6 +122,14 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
       />
 
       <section className="gallery__body">
+        {chips.length > 0 && (
+          <div className="chips">
+            {chips.map((c) => (
+              <button key={c.key} aria-label={`Remove filter ${c.label}`}
+                onClick={() => setFilter({ ...activeFilter, [c.key]: null })}>{c.label} ×</button>
+            ))}
+          </div>
+        )}
         {entries.length === 0 ? (
           <div className="empty">
             <img src={icons.emptyGallery} width="150" height="130" alt="" />
@@ -104,7 +150,7 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
             )}
 
             {groups.map((g) => (
-              <MonthSection key={g.key} group={g} onSelect={setSelected} />
+              <MonthSection key={g.key} group={g} repeats={repeats} onSelect={setSelected} />
             ))}
           </>
         )}
@@ -119,6 +165,7 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
           entries={entries}
           filter={activeFilter}
           resultCount={visible.length}
+          resultTotal={stats.total}
           onChange={setFilter}
           onClose={() => setFilterOpen(false)}
         />

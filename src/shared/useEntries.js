@@ -45,6 +45,7 @@ export function useEntries(saved) {
                 amount: changes.amount,
                 category: changes.category,
                 reason: changes.reason,
+                tile: changes.tile,
               }
             : e
         )

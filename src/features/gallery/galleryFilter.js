@@ -11,6 +11,7 @@
 // Year and month are separate on purpose: choose a month alone to see it in
 // every year, a year alone to see all of it, or both for one exact month.
 
+import { reasonLabel, TILES } from "../tagging/reasons.js";
 import { CATEGORIES, normalizeCategory } from "../../shared/categories.js"; // ".js" so this file runs in plain Node
 
 export const MONTHS = [
@@ -20,7 +21,24 @@ export const MONTHS = [
 
 export const REASONS = ["Need", "Reward", "Want"];
 
-export const EMPTY_FILTER = Object.freeze({ year: null, month: null, category: null, reason: null });
+export const EMPTY_FILTER = Object.freeze({ year: null, month: null, category: null, reason: null,
+  why: null, time: null, repeats: null });
+
+export const timeOf = (iso) => {
+  const h = new Date(iso).getHours();
+  return h >= 5 && h < 12 ? "Morning" : h >= 12 && h < 18 ? "Afternoon" : "Night";
+};
+
+// id -> how many times that item was logged in its month, counted oldest first
+export function repeatNumbers(entries) {
+  const seen = {}, out = new Map();
+  [...entries].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).forEach((e) => {
+    const k = `${monthKeyOf(e.createdAt)}|${e.name.trim().toLowerCase()}`;
+    out.set(e.id, (seen[k] = (seen[k] || 0) + 1));
+  });
+  return out;
+}
+export const whyOptions = Object.values(TILES).flat();
 
 // "Has the user chosen something?" (month 0 is January, so 0 counts as chosen)
 // Takes: a filter value. Returns: true or false.
@@ -114,7 +132,7 @@ export function reasonOptions(entries, filter = EMPTY_FILTER) {
   const have = new Set(matchingOthers(entries, filter, "reason").map((e) => e.reason));
   return REASONS.filter((r) => have.has(r)).map((r) => ({
     value: r,
-    label: r,
+    label: reasonLabel(r),
     dot: r.toLowerCase(),
   }));
 }
@@ -127,13 +145,17 @@ export const countActive = (filter) => Object.values(filter).filter(isSet).lengt
 // Keeps only entries matching the filter. Takes: entries, filter.
 export function applyFilter(entries, filter) {
   if (countActive(filter) === 0) return entries;
+  const nth = filter.repeats ? repeatNumbers(entries) : null;
   return entries.filter((e) => {
     const d = new Date(e.createdAt);
     return (
       (!isSet(filter.year) || d.getFullYear() === filter.year) &&
       (!isSet(filter.month) || d.getMonth() === filter.month) &&
       (!isSet(filter.category) || normalizeCategory(e.category) === filter.category) &&
-      (!isSet(filter.reason) || e.reason === filter.reason)
+      (!isSet(filter.reason) || e.reason === filter.reason) &&
+      (!filter.why || filter.why.includes(e.tile)) &&
+      (!filter.time || timeOf(e.createdAt) === filter.time) &&
+      (!nth || nth.get(e.id) > 1)
     );
   });
 }
@@ -178,7 +200,8 @@ export function summaryLabel(filter, now = new Date()) {
     parts.push(String(filter.year));
   }
   if (isSet(filter.category)) parts.push(filter.category);
-  if (isSet(filter.reason)) parts.push(filter.reason);
+  if (isSet(filter.reason)) parts.push(reasonLabel(filter.reason));
+  if (filter.why?.length) parts.push(...filter.why);
   return parts.length ? `${parts.join(" · ")} Spending` : "Total Spending";
 }
 

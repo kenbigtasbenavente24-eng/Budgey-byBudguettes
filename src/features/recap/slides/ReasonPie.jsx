@@ -1,3 +1,4 @@
+import { reasonLabel } from "../../tagging/reasons";
 // src/features/recap/slides/ReasonPie.jsx
 import { WANT_REWARD_GUIDE } from "../recapData";
 
@@ -31,7 +32,7 @@ export function ReasonPie({ reasons }) {
   const verdictWord = { under: "under", equal: "right on", over: "over" }[verdict];
   const label =
     "Spending by reason: " +
-    slices.map((x) => `${x.name} ${x.pct}%`).join(", ") +
+    slices.map((x) => `${reasonLabel(x.name)} ${x.pct}%`).join(", ") +
     `. Wants and rewards together are ${wantReward}%, ${verdictWord} the ${WANT_REWARD_GUIDE}% guide.`;
 
   return (
@@ -69,7 +70,7 @@ export function ReasonPie({ reasons }) {
         {slices.map((x) => (
           <li key={x.name}>
             <i style={{ background: REASON_COLORS[x.name] }} />
-            {x.name}
+            {reasonLabel(x.name)}
             <b>{x.pct}%</b>
           </li>
         ))}

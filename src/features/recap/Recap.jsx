@@ -5,8 +5,8 @@ import { prefersReducedMotion } from "./useCountUp";
 import { IntroSlide } from "./slides/IntroSlide";
 import { FavoriteSlide } from "./slides/FavoriteSlide";
 import { BreakdownSlide } from "./slides/BreakdownSlide";
-import { TrendSlide } from "./slides/TrendSlide";
 import { ForecastSlide } from "./slides/ForecastSlide";
+import { HabitsSlide, WhySlide } from "./slides/HabitSlides";
 import { SaysSlide } from "./slides/SaysSlide";
 import "./Recap.css";
 
@@ -24,7 +24,9 @@ export default function Recap({ recap, forecast, onClose }) {
     { key: "intro", node: <IntroSlide recap={recap} /> },
     { key: "favorite", node: <FavoriteSlide recap={recap} /> },
     { key: "breakdown", node: <BreakdownSlide recap={recap} /> },
-    { key: "trend", node: <TrendSlide recap={recap} /> },
+    ...(recap.week || recap.pattern || recap.small || recap.trigger
+      ? [{ key: "habits", node: <HabitsSlide recap={recap} /> }] : []),
+    ...(recap.why ? [{ key: "why", node: <WhySlide recap={recap} /> }] : []),
     ...(forecast ? [{ key: "forecast", node: <ForecastSlide forecast={forecast} /> }] : []),
     { key: "says", node: <SaysSlide recap={recap} onClose={onClose} /> },
   ];

@@ -229,3 +229,11 @@
     animation: none;
   }
 }
+
+.fsheet__why { border: 1px solid #ddd5c6; border-radius: 10px; padding: 4px 14px 8px; }
+.fsheet__why label, .fsheet__repeat { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.fsheet__repeat { justify-content: space-between; }
+.fsheet input[type="checkbox"] { width: 20px; height: 20px; accent-color: #bf7a1f; }
+
+/* Why: one checkbox per row, as in the design */
+.fsheet__checks label { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-top: 1px solid #ddd5c6; font-size: 14px; }

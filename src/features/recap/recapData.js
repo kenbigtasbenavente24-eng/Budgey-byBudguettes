@@ -2,6 +2,7 @@
 // Turns the list of entries into the numbers the Budgey Recap slides show.
 // Pure functions only (no React), so they are easy to test.
 
+import { busiestWeek, pattern, smallBuys, trigger, why } from "./habits.js";
 import { normalizeCategory } from "../../shared/categories.js"; // ".js" so this file still runs in plain Node
 
 // Takes: a number. Returns: peso text.
@@ -178,7 +179,7 @@ function buildMessage({ month, summary, prevSummary }) {
 
   return [
     { text: `In ${month}, your ` },
-    { hl: "Wants and Rewards" },
+    { hl: "Nice-to-have and Just because buys" },
     { text: ` were ${wantReward}% of your spending. ` },
     { text: ending },
   ];
@@ -218,8 +219,19 @@ export function buildRecap(entries, now = new Date()) {
     total,
     snaps,
     favorite: favorite(items),
-    rows,
+    rows: rows.map((row) => {
+      const l = row.name === "Others"
+        ? items.filter((e) => !rows.some((o) => o.name === normalizeCategory(e.category)))
+        : items.filter((e) => normalizeCategory(e.category) === row.name);
+      return { ...row, count: l.length, photo: l.find((e) => e.photo)?.photo };
+    }),
+    biggest: items.reduce((a, b) => (b.amount > a.amount ? b : a)),
     topCategory,
+    why: why(items),
+    week: busiestWeek(items),
+    pattern: pattern(items, entries, target.year, target.m),
+    small: smallBuys(items),
+    trigger: trigger(items),
     hasPrevious,
     snapChange, // % change in logged snaps vs last month (null if no data)
     spendChange,

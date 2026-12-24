@@ -431,3 +431,41 @@
 @supports (-webkit-touch-callout: none) {
   .box, .box input { font-size: 16px; }
 }
+.sheet { max-height: 82%; overflow-y: auto; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.choices--tiles { grid-template-columns: 1fr 1fr; }
+.choices button { min-height: 40px; border: 1px solid var(--field-border); border-radius: 9px; background: #fffdf8; color: #2a1d10; font-family: inherit; font-size: 11px; font-weight: 600; }
+.choices button[aria-pressed="true"] { background: #2a1d10; color: #fff; }
+
+/* Layout from the updated tag screen */
+.sheet__top { align-items: flex-start; gap: 10px; }
+.sheet__title { margin: 0; font-size: 23px; }
+.sheet__sub { margin: 2px 0 10px; font-size: 13px; color: #5c5147; }
+.name-field { display: flex; align-items: center; gap: 10px; margin-bottom: var(--field-gap); padding: 0 14px; min-height: 43px; border: 1px dashed #8a6a3a; border-radius: 9px; }
+.name-field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink); }
+.name-field:focus-within { outline: 2px solid #bf7a1f; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 10px 11px; margin-bottom: var(--field-gap); }
+.tiles button { min-height: 56px; padding: 8px 12px; text-align: left; border: 1px solid var(--field-border); border-radius: 9px; background: #fffdf8; color: var(--ink); font-family: inherit; }
+.tiles strong { display: block; font-size: 13px; }
+.tiles small { display: block; font-size: 11px; opacity: 0.75; }
+.tiles button[aria-pressed="true"] { background: #27231f; color: #fff; }
+.choices button[aria-pressed="true"] { background: #bf7a1f; color: var(--ink); border: 1px dashed #5c3a0e; }
+
+/* Spacing to match the reference screen */
+.tiles { grid-auto-rows: 1fr; }
+.tiles button { padding: 12px 16px; }
+.field__label { text-transform: uppercase; }
+.choices { gap: 0; }
+.choices button { border-radius: 0; }
+.choices button:first-child { border-radius: 9px 0 0 9px; }
+.choices button:last-child { border-radius: 0 9px 9px 0; }
+.choices + small { display: block; margin-top: 8px; font-size: 11px; line-height: 1.4; color: #5c5147; }
+
+/* Wider fields, roomier top, less scrolling */
+.tag .sheet { --field-gap: 10px; max-height: 92%; padding: 36px 24px 20px; }
+.sheet__sub { margin-bottom: 8px; }
+.tiles { gap: 8px 11px; }
+.tiles button { min-height: 50px; padding: 8px 16px; }
+.choices + small { margin-top: 6px; font-size: 10px; }
+.name-field { margin-bottom: 0; }
+.sheet .sheet__save { margin-top: 8px; }

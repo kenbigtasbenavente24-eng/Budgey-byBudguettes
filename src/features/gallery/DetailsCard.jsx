@@ -1,6 +1,8 @@
 // src/features/gallery/DetailsCard.jsx
 import { formatPesoFull } from "../../shared/money";
 
+import { reasonLabel } from "../tagging/reasons";
+
 // Takes: a date string. Returns: "MM/DD/YYYY" style text.
 const formatDate = (iso) => {
   const d = new Date(iso);
@@ -37,7 +39,7 @@ export default function DetailsCard({ entry, onClose, onView }) {
           </div>
           <div className="card__row card__row--meta">
             <span>{formatDate(entry.createdAt)}</span>
-            <span className="pill">{entry.reason}</span>
+            <span className="pill">{[entry.tile, reasonLabel(entry.reason)].filter(Boolean).join(" · ")}</span>
           </div>
           <button className="card__view" onClick={onView}>
             View this photo

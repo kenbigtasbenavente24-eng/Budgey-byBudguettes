@@ -635,3 +635,47 @@
     transition: none !important;
   }
 }
+
+.recap--week { background: #f4f0e6; color: #170d04; }
+.recap--pattern { background: #170d04; color: #f4f0e6; }
+.recap--why { background: #187a36; color: #f4f0e6; }
+.habit { padding: 0 24px; }
+.habit__tag { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #ee9a30; color: #170d04; font-size: 12px; font-weight: 700; }
+.habit h2 { font-size: 30px; line-height: 1.2; }
+.habit__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.habit__photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.habit__row { display: flex; flex-wrap: wrap; justify-content: space-between; margin-bottom: 16px; }
+.habit__row i { display: block; flex-basis: 100%; height: 10px; margin-top: 6px; border-radius: 99px; background: #ee9a30; }
+
+/* Combined habits slide */
+.habit h2 { font-size: 24px; }
+.habit__photos--strip { grid-template-columns: repeat(4, 1fr); }
+.habit__line { font-size: 16px; line-height: 1.4; margin: 14px 0 0; }
+.habit__cards { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 16px; font-size: 13px; }
+.habit__cards div { padding: 12px; border: 1px solid currentColor; border-radius: 12px; }
+.habit__cards b { display: block; margin-bottom: 4px; }
+
+/* Breakdown, Why and Budgey says, as designed */
+.recap--why { --bg: #187a36; --fg: #f4efe3; --track: rgba(244,239,227,.25); --fill: #f4efe3; }
+.recap--habits { --bg: var(--cream); --fg: var(--ink); --track: rgba(20,12,7,.14); }
+.cat { display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 6px 12px; margin-bottom: 16px; }
+.cat__group { grid-column: 1 / -1; letter-spacing: .08em; }
+.cat img { width: 50px; height: 50px; object-fit: cover; border-radius: 10px; }
+.cat i { grid-column: 1 / -1; height: 11px; border-radius: 99px; }
+.why__toggle, .says__feel { display: flex; gap: 6px; position: relative; z-index: 3; }
+.why__toggle { padding: 4px; margin-bottom: 18px; border-radius: 14px; background: rgba(0,0,0,.14); }
+.why__toggle button, .says__feel button { flex: 1; padding: 9px; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; }
+.why__toggle button[aria-pressed="true"] { background: #f4efe3; color: #170d04; }
+.habit__row span { flex-basis: 100%; margin-top: 6px; border-radius: 99px; background: rgba(0,0,0,.16); }
+.habit__row span i { margin: 0; }
+.why__hint, .says__box { padding: 12px 14px; border-radius: 14px; background: rgba(127,127,127,.18); font-size: 13px; }
+.rs--says { overflow-y: auto; }
+.says__title { font-size: 25px; line-height: 1.2; margin: 12px 0 0; }
+.says__bar { height: 18px; border-radius: 99px; background: #187a36; overflow: hidden; }
+.says__bar i { display: block; height: 100%; background: #ee9a30; }
+.says__legend { display: flex; justify-content: space-between; margin: 6px 0 10px; font-size: 11px; }
+.says__box { margin-bottom: 8px; }
+.says__box b { display: block; margin: 4px 0 8px; font-size: 16px; }
+.says__feel button { border: 1px solid #8c6b3f; }
+.says__feel button[aria-pressed="true"] { background: #ee9a30; color: #170d04; }
+.says__hide { position: relative; z-index: 3; display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; }

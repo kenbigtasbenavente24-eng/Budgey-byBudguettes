@@ -4,10 +4,8 @@ import {
   EMPTY_FILTER,
   categoryOptions,
   countActive,
-  monthOptions,
   reasonOptions,
-  showYearFilter,
-  yearOptions,
+  whyOptions,
 } from "./galleryFilter";
 
 // One dropdown row: shows the chosen value, opens a list of options inline.
@@ -15,7 +13,7 @@ import {
 // Takes: the choices and the chosen one. Returns: the row on screen.
 function Dropdown({ id, title, options, value, open, onToggle, onPick }) {
   const chosen = options.find((o) => o.value === value);
-  const label = chosen ? chosen.label : "All";
+  const label = chosen ? chosen.label : id === "reason" ? "Any" : "All";
   const menuId = `fsheet-menu-${id}`;
 
   // Chooses an option. Takes: its value.
@@ -73,7 +71,7 @@ function Dropdown({ id, title, options, value, open, onToggle, onPick }) {
 
 // Bottom sheet for the Gallery. Changes apply straight away, so the summary
 // behind the sheet updates while you pick.
-export default function FilterSheet({ entries, filter, resultCount, onChange, onClose }) {
+export default function FilterSheet({ entries, filter, resultCount, resultTotal, onChange, onClose }) {
   const panelRef = useRef(null);
   const [open, setOpen] = useState(null); // which dropdown is open: "year" | "month" | ...
   const active = countActive(filter);
@@ -134,26 +132,6 @@ export default function FilterSheet({ entries, filter, resultCount, onChange, on
         </header>
 
         <div className="fsheet__body">
-          {showYearFilter(entries) && (
-            <Dropdown
-              id="year"
-              title="Year"
-              options={yearOptions(entries, filter)}
-              value={filter.year}
-              open={open === "year"}
-              onToggle={toggle("year")}
-              onPick={set("year")}
-            />
-          )}
-          <Dropdown
-            id="month"
-            title="Month"
-            options={monthOptions(entries, filter)}
-            value={filter.month}
-            open={open === "month"}
-            onToggle={toggle("month")}
-            onPick={set("month")}
-          />
           <Dropdown
             id="category"
             title="Category"
@@ -163,9 +141,33 @@ export default function FilterSheet({ entries, filter, resultCount, onChange, on
             onToggle={toggle("category")}
             onPick={set("category")}
           />
+          <div className="fsheet__dd" data-open={open === "why"} data-active={!!filter.why}>
+            <button type="button" className="fsheet__trigger" aria-expanded={open === "why"}
+              aria-controls="fsheet-menu-why" onClick={toggle("why")}>
+              <span className="fsheet__trigger-title">Why</span>
+              <span className="fsheet__trigger-value">
+                {filter.why ? filter.why[0] + (filter.why.length > 1 ? ` +${filter.why.length - 1}` : "") : "All"}
+              </span>
+              <i className="fsheet__chevron" aria-hidden="true" />
+            </button>
+            {open === "why" && (
+              <div id="fsheet-menu-why" className="fsheet__checks" role="group" aria-label="Why">
+                {whyOptions.map((w) => (
+                  <label key={w}>
+                    <input type="checkbox" checked={filter.why?.includes(w) ?? false}
+                      onChange={(e) => {
+                        const next = e.target.checked ? [...(filter.why ?? []), w] : filter.why.filter((x) => x !== w);
+                        set("why")(next.length ? next : null);
+                      }} />
+                    {w}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
           <Dropdown
             id="reason"
-            title="Reason"
+            title="How necessary"
             options={reasonOptions(entries, filter)}
             value={filter.reason}
             open={open === "reason"}
@@ -183,7 +185,7 @@ export default function FilterSheet({ entries, filter, resultCount, onChange, on
           >
             {resultCount === 0
               ? "No purchases match"
-              : `Show ${resultCount} ${resultCount === 1 ? "purchase" : "purchases"}`}
+              : `Show ${resultCount} ${resultCount === 1 ? "purchase" : "purchases"} · ₱${resultTotal.toLocaleString()}`}
           </button>
         </footer>
       </div>
