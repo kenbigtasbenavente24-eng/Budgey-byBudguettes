@@ -26,7 +26,7 @@ import {
 } from "./galleryFilter";
 
 // Gallery screen. Takes: entries, settings, forecasts and what each button does.
-export default function Gallery({ entries, settings, forecasts, onNavigate, onDelete, onEdit, onOpenSettings }) {
+export default function Gallery({ entries, settings, forecasts, onNavigate, onDelete, onEdit, onTag, onOpenSettings }) {
   const [selected, setSelected] = useState(null);
   const [viewing, setViewing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -157,7 +157,7 @@ export default function Gallery({ entries, settings, forecasts, onNavigate, onDe
       </section>
 
       {recapOpen && recap && (
-      <Recap recap={recap} forecast={forecast} onClose={() => setRecapOpen(false)} />
+      <Recap onTag={onTag} recap={recap} forecast={forecast} onClose={() => setRecapOpen(false)} />
 )}
 
       {filterOpen && (

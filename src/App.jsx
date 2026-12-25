@@ -102,6 +102,7 @@ export default function App({ data }) {
         onNavigate={setScreen}
         onDelete={deleteEntry}
         onEdit={setEditing}
+        onTag={updateEntry}
         onOpenSettings={() => setScreen("settings")}
       />
     );

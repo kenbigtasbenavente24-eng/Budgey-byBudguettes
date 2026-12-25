@@ -6,7 +6,7 @@ import { IntroSlide } from "./slides/IntroSlide";
 import { FavoriteSlide } from "./slides/FavoriteSlide";
 import { BreakdownSlide } from "./slides/BreakdownSlide";
 import { ForecastSlide } from "./slides/ForecastSlide";
-import { HabitsSlide, WhySlide } from "./slides/HabitSlides";
+import { WhySlide } from "./slides/WhySlide";
 import { SaysSlide } from "./slides/SaysSlide";
 import "./Recap.css";
 
@@ -16,7 +16,7 @@ const SLIDE_MS_BY_KEY = { forecast: 10000 }; // the graph and its two notes take
 
 // Plays the recap slides. Takes: recap data, forecast data, close action.
 // Side effects: runs a timer and listens to the keyboard.
-export default function Recap({ recap, forecast, onClose }) {
+export default function Recap({ recap, forecast, onClose, onTag }) {
   // The forecast slide only exists on forecast months. The current slide is kept
   // by name, not by number, so a forecast that arrives while the recap is open
   // cannot move the viewer to a different slide.
@@ -24,9 +24,7 @@ export default function Recap({ recap, forecast, onClose }) {
     { key: "intro", node: <IntroSlide recap={recap} /> },
     { key: "favorite", node: <FavoriteSlide recap={recap} /> },
     { key: "breakdown", node: <BreakdownSlide recap={recap} /> },
-    ...(recap.week || recap.pattern || recap.small || recap.trigger
-      ? [{ key: "habits", node: <HabitsSlide recap={recap} /> }] : []),
-    ...(recap.why ? [{ key: "why", node: <WhySlide recap={recap} /> }] : []),
+    ...(recap.why ? [{ key: "why", node: <WhySlide recap={recap} onTag={onTag} /> }] : []),
     ...(forecast ? [{ key: "forecast", node: <ForecastSlide forecast={forecast} /> }] : []),
     { key: "says", node: <SaysSlide recap={recap} onClose={onClose} /> },
   ];
@@ -93,7 +91,7 @@ export default function Recap({ recap, forecast, onClose }) {
               {i === index && (
                 <span
                   key={s.key}
-                  className={`recap__fill ${autoplay ? "is-running" : "is-done"}`}
+                  className={`recap__fill ${autoplay && current.key !== "why" ? "is-running" : "is-done"}`}
                   style={{
                     animationDuration: `${SLIDE_MS_BY_KEY[s.key] ?? SLIDE_MS}ms`,
                     animationPlayState: paused ? "paused" : "running",

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { peso } from "../recapData";
 
 // One slide for all the habits; each line shows only when there is enough data.
@@ -21,28 +20,3 @@ export function HabitsSlide({ recap }) {
   );
 }
 
-export function WhySlide({ recap }) {
-  const [by, setBy] = useState("amount");
-  const rows = [...recap.why].sort((a, b) => b[by] - a[by]);
-  const max = Math.max(...rows.map((r) => r[by]), 1);
-  return (
-    <div className="habit">
-      <span className="habit__tag">WHY</span>
-      <h2>What was behind your spending?</h2>
-      <p>Based on the reasons you tagged.</p>
-      <div className="why__toggle">
-        {["amount", "count"].map((k) => (
-          <button type="button" key={k} aria-pressed={by === k} onClick={() => setBy(k)}>By {k}</button>
-        ))}
-      </div>
-      {rows.slice(0, 5).map((r) => (
-        <div key={r.name} className="habit__row">
-          <b>{r.name}</b>
-          <small>{r.count} {r.count === 1 ? "snap" : "snaps"}{r.count > 0 && ` · ${peso(r.amount)}`}</small>
-          <span><i style={{ width: `${(r[by] / max) * 100}%` }} /></span>
-        </div>
-      ))}
-      <p className="why__hint">Tag a reason on each snap and this slide gets richer.</p>
-    </div>
-  );
-}

@@ -225,6 +225,7 @@ export function buildRecap(entries, now = new Date()) {
         : items.filter((e) => normalizeCategory(e.category) === row.name);
       return { ...row, count: l.length, photo: l.find((e) => e.photo)?.photo };
     }),
+    items,
     biggest: items.reduce((a, b) => (b.amount > a.amount ? b : a)),
     topCategory,
     why: why(items),
