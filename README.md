@@ -1,175 +1,172 @@
-# Budgey frontend
+# Budgey
 
-React app for Budgey. Take a photo of something you bought, tag it with a name, amount, category, and reason, and see where your money goes.
+A spending tracker. Take or upload a photo of something you bought, tag it (name, amount, category, reason), then see it in a gallery, a monthly recap and a weekly spending forecast.
 
-## Tech
+- **Frontend:** React 19 + Vite, plain JavaScript and CSS. No router: `App.jsx` switches screens with state.
+- **Backend:** FastAPI in `backend/`, for the photo classifier and the forecast. See `backend/README.md`.
+- **Data:** IndexedDB in your browser, through Dexie.
 
-- React + Vite (plain JavaScript)
-- Plain CSS, one file per screen
-- Poppins font (loaded from Google Fonts)
-- No UI library and no router. `App.jsx` switches screens with state.
+## What changed in the refactor
 
-## Getting started
+Features and looks stayed the same. The code underneath was reorganized.
 
-You need [Node.js](https://nodejs.org) (LTS version).
+### Summary
+
+| Area | Before | After |
+|---|---|---|
+| Layout | screens and helpers mixed in `src/` | grouped by feature, plus `shared/` and `storage/` |
+| `App.jsx` | screens, saving, resizing and classifier calls | switches screens and connects them to data |
+| `Recap.jsx` | about 550 lines | 123; one file per slide |
+| `Phototag.jsx` | about 390 lines | renamed `PhotoTag.jsx`, 131; form parts and hooks split out |
+| `Gallery.jsx` | about 370 lines | 148; header, grid, details and viewer split out |
+| Storage | `localStorage`, photos as text | IndexedDB (Dexie), photos as Blobs |
+| Tests | 30 | 42: added categories, money, filters, recap data and migration |
+| Lint | 1 error in the recap pie chart | fixed |
+| Comments | some functions unexplained | plain-language comments on functions |
+
+### Behavior differences
+
+- Saved data is read before the app first appears.
+- Data now moves to the database on first start (see **Data** below).
+- If the database can't be opened after the move, the app shows a message instead of old data.
+- If old saved entries are unreadable, a copy is kept under `budgey:entries.unreadable`.
+- `budgeyfill.js` writes to the database once your data has moved.
+- The unused `App.css` was deleted.
+- New libraries: `dexie`, and `fake-indexeddb` for tests.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) (LTS).
 
 ```
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in **Chrome**. For a phone-sized view, press `F12`, then `Ctrl + Shift + M`, and set the size to 400 x 874.
+Open http://localhost:5173. For a phone-sized view in Chrome, press `F12`, then `Ctrl + Shift + M`.
 
-### Test on a phone
+Without the backend the app still works: you pick the category yourself, and no new forecast is made.
 
-```
-npm run dev -- --host
-```
+| Command | What it does |
+|---|---|
+| `npm test` | runs the tests |
+| `npm run lint` | checks the code |
+| `npm run build` | builds the release version into `dist/` |
+| `npm run preview` | serves the built version |
 
-Open the **Network** link on a phone on the same Wi-Fi. The layout loads, but the camera does not work there, because browsers only allow the camera on `localhost` or `https`. The upload button still works.
+The backend address comes from `VITE_API_URL` (default `http://localhost:8000`, see `.env.example`).
 
 ## Screens
 
-| Screen | File | What it does |
+- **Camera:** take or upload a photo, or flip the camera.
+- **Tag:** name, amount, category and reason. The classifier can suggest the category. Also used to edit an entry.
+- **Gallery:** totals, photos by month, filters (year, month, category, reason), details, full photo, edit and delete.
+- **Recap:** a story of last month's spending, with a forecast slide on forecast months and a share card.
+- **Settings:** weekly spending target. In development only, also the [seed importer](Seed%20Data%20Importer%20ReadME.md).
+
+## Folders
+
+`App.jsx` chooses the screen and `main.jsx` loads saved data before starting it. `index.css` holds global styles and `assets/` the icons and images.
+
+### `src/features/`
+
+| Folder | File | Job |
 |---|---|---|
-| Camera | `Camera.jsx` | Live preview, flip camera, shutter, and upload from files or the photo library |
-| Photo tag | `PhotoTag.jsx` | Form for item name, amount, category, and reason. It is also used to edit an existing entry. |
-| Gallery | `Gallery.jsx` | Spending summary, photos grouped by month, details card, full-photo viewer, delete with confirmation, and Edit Details |
-| Filter sheet | `FilterSheet.jsx` | Bottom sheet opened from the filter icon in the Gallery. Pick a year, month, category, and/or reason from dropdowns. |
+| `camera` | `Camera.jsx` | live camera, flip, shutter, upload |
+| `tagging` | `PhotoTag.jsx` | the tag and edit form |
+| | `CategoryField.jsx`, `ReasonPicker.jsx`, `ClassifyPill.jsx` | parts of the form |
+| | `useCapture.js` | the new photo and the classifier call |
+| | `useCategoryChoice.js`, `useSheetDrag.js`, `reasons.js` | category autofill, sheet dragging, reason list |
+| `gallery` | `Gallery.jsx` | the gallery screen |
+| | `SpendingSummary.jsx`, `RecapBanner.jsx`, `MonthSection.jsx` | header, recap button, photo grid |
+| | `DetailsCard.jsx`, `PhotoViewer.jsx`, `DeleteConfirm.jsx` | opening and deleting a photo |
+| | `FilterSheet.jsx`, `galleryFilter.js`, `galleryData.js` | filters and totals |
+| `recap` | `Recap.jsx`, `slides/` | slide player and the slides |
+| | `recapData.js`, `recapShare.js` | recap numbers and share card |
+| | `icons.jsx`, `useCountUp.js` | icons and counting animation |
+| `forecast` | `forecast.js`, `useForecasts.js` | when a forecast is due, and fetching it |
+| | `forecastSlide.js`, `ForecastChart.jsx` | forecast slide numbers and chart |
+| `settings` | `Settings.jsx`, `useSettings.js`, `seedImporter.js` | weekly target and dev importer |
 
-## Flow
+### `src/shared/`
 
-1. Take a photo or upload one. Both open the tag form.
-2. Fill in the details and press **Add to Gallery**.
-3. The gallery shows the photo under its month, and the totals update.
-4. Tap the filter icon to narrow the gallery by year, month, category, and/or reason. The summary at the top follows the filter (for example, "October Spending"), and its small stat shows whatever you are not filtering by (Top Category or Top Month). Filters reset when you leave the Gallery.
-5. Tap a photo to see its details. **View this photo** opens the full-screen viewer, where you can **Delete** it or **Edit Details**.
+| File | Job |
+|---|---|
+| `api.js` | backend calls |
+| `categories.js` | category names and cleanup |
+| `money.js`, `image.js` | peso formatting, photo resizing |
+| `useEntries.js` | add, edit and delete entries |
+| `icons.js` | icon file list |
 
-## Project structure
+### `src/storage/`
 
-```
-frontend/
-├── public/
-├── src/
-│   ├── App.jsx          screen switching, saving, editing, deleting
-│   ├── main.jsx
-│   ├── index.css        global styles
-│   ├── Camera.jsx       + Camera.css
-│   ├── PhotoTag.jsx     + PhotoTag.css
-│   ├── Gallery.jsx      + Gallery.css
-│   └── BottomNav.jsx
-├── index.html
-├── package.json
-└── vite.config.js
-```
+| File | Job |
+|---|---|
+| `index.js` | the app loads and saves through here |
+| `db.js` | database tables |
+| `migrate.js` | copies and checks old data |
+| `photos.js` | converts photos to and from Blobs |
+| `entryStore.js`, `settingsStore.js`, `forecastStore.js` | `localStorage` reading for migration and fallback, plus input checks |
+
+### How a photo is saved
+
+1. `Camera.jsx` hands the photo to `useCapture.js`, which also asks the classifier for a category.
+2. `PhotoTag.jsx` collects the details.
+3. `App.jsx` shrinks the photo and `useEntries.js` adds the entry.
+4. `storage/index.js` writes it to the database.
+
+Each component sits beside its CSS. Smaller parts of a screen share the screen's CSS. Tests sit next to the code they test.
 
 ## Data
-
-An entry looks like this:
 
 ```json
 {
   "id": "lq3k9x2abc",
-  "name": "Capybara Squishy",
-  "amount": 85,
-  "category": "Toys",
-  "reason": "Want",
-  "photo": "data:image/jpeg;base64,...",
-  "createdAt": "2026-10-19T08:43:00.000Z"
+  "name": "Milk Tea",
+  "amount": 120,
+  "category": "Beverages",
+  "reason": "Reward",
+  "photo": "(a Blob in the database)",
+  "createdAt": "2026-11-19T08:43:00.000Z"
 }
 ```
 
-- **Categories:** Food, Personal Care, Apparel, Travel, or Other (the user types their own).
-- **Reasons:** Want, Reward, or Need.
-- **Storage right now:** the browser's `localStorage`, under the key `budgey:entries`. Photos are shrunk to 900px so more of them fit. Data stays on one browser on one device, and clearing the browser's site data deletes it.
+- **Categories:** Beverages, Footwear, Clothing, Food, or your own name under Other.
+- **Reasons:** Need, Reward or Want.
+- **Database `budgey`:** table `entries`, and table `kv` (entry order, settings, forecasts, migration mark).
+- Only `src/storage/` reads or writes saved data (plus the `budgeyfill.js` test script).
+- Photos are shrunk to at most 900px.
 
-## Connecting to the backend (to do)
+**Moving from `localStorage`:** on first start, the old `budgey:entries`, `budgey:settings` and `budgey:forecasts` are copied into the database and checked, including photo bytes. The old data is not deleted. If the check fails, the app keeps using `localStorage` and tries again next start.
 
-The backend is documented in `backend/README.md`. These are the differences to sort out when connecting:
+Data stays on one device and one web address. Clearing site data deletes it, and there is no backup or export yet.
 
-| Frontend now | Backend expects |
-|---|---|
-| `amount` | `price` |
-| `createdAt` | `purchased_at` with a UTC offset, like `+08:00` |
-| `reason` | no `reason` field yet |
-| Edit Details | no update endpoint yet |
-| photo stored as text in the browser | photo uploaded to Firebase Storage, and the backend keeps `photo_path` |
-| no login | Firebase token on every request (`AUTH_DISABLED=true` locally) |
-| item name typed by hand | `POST /match` can suggest a name and category from the photo |
+## Test data
 
-Planned changes:
-- Keep the API base URL in one config value.
-- Replace the `localStorage` code in `App.jsx` with API calls.
-- Add the "Matched" suggestion to the tag form.
-- Show loading and error states.
+Paste `budgeyfill.js` into the browser console, run `budgeySeedLong()`, then reload. `budgeySeedClear()` removes the fake entries.
+
+## Deploy (Firebase Hosting)
+
+Project `budgey-1e9e0`. You must be added to the Firebase project.
+
+```
+npm install -g firebase-tools
+firebase login
+npm run build
+firebase hosting:channel:deploy test     # temporary test link
+firebase deploy --only hosting           # main site: https://budgey-1e9e0.web.app
+```
+
+Always build first. `.env` values are fixed at build time. A test link has separate data from the main site.
 
 ## Known limits
 
-- Camera only works on `localhost` or `https`.
-- The date and time on an entry are when it was saved, not when the photo was taken.
-- The avatar and some icons are placeholders until the final Figma exports are added.
-- The photo editor (filters and stickers) is not built yet.
+- The camera only works on `localhost` or `https`.
+- An entry's date is when it was saved, not when the photo was taken.
+- The Poppins font comes from Google Fonts, so offline it falls back to another font.
 
 ## Troubleshooting
 
-- **"Camera unavailable":** another tab or app is using the webcam, or camera access is blocked. Close the other app, then allow the camera in Chrome's site settings and reload.
-- **`npm` says scripts are disabled (Windows PowerShell):** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-- **Page looks outdated:** hard reload with `Ctrl + Shift + R`.
-## Backend
-
-The `backend/` folder is a stateless FastAPI service for the CNN photo matching (and, later, the ARIMA forecast). It has no database or accounts. See `backend/README.md`.
-
-```
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-The frontend reads the backend address from `VITE_API_URL` (default `http://localhost:8000`, see `.env.example`). The helpers are in `src/api.js`.
-
-## Deployment (Firebase Hosting)
-
-The app is deployed to Firebase Hosting (project: `budgey-1e9e0`).
-
-### Test (preview) link
-
-https://budgey-1e9e0--test-dzt3p3av.web.app
-
-This is a temporary preview channel for testing. It expires on **2026-11-02**. Redeploying the same channel keeps the same URL.
-
-### Deploying
-
-One-time setup:
-
-```bash
-npm install -g firebase-tools
-firebase login
-```
-
-Deploy a new test version:
-
-```bash
-npm run build
-firebase hosting:channel:deploy test
-```
-
-Extend the expiry (up to 30 days):
-
-```bash
-firebase hosting:channel:deploy test --expires 14d
-```
-
-Deploy to the main site (`https://budgey-1e9e0.web.app`):
-
-```bash
-npm run build
-firebase deploy --only hosting
-```
-
-### Notes
-
-- Firebase serves the `dist` folder, so always run `npm run build` before deploying.
-- `.env` values are baked in at build time. Rebuild after changing them.
-- The camera only works over HTTPS, which Firebase provides automatically. Browsers will ask for camera permission.
-- If the app uses Firebase Auth, add the preview domain under Authentication > Settings > Authorized domains.
-- To deploy, you must be added to the Firebase project (Project settings > Users and permissions).
+- **"Camera unavailable":** close other apps using the camera, allow it in the browser's site settings, then reload.
+- **PowerShell says scripts are disabled:** use `npm.cmd` instead of `npm`.
+- **Photos seem missing:** check the address. `localhost:5173` and `localhost:5174` have separate data.

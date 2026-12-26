@@ -1,6 +1,6 @@
 # Budgey — Dev-Only Seed Data Importer
 
-A development-only utility for bulk-importing historical, real-photo purchase entries into Budgey (`budgey:entries`) to test gallery views, category breakdowns, and spending forecasts without manual photo-by-photo entry.
+A development-only utility for bulk-importing historical, real-photo purchase entries into Budgey (the app's IndexedDB storage) to test gallery views, category breakdowns, and spending forecasts without manual photo-by-photo entry.
 
 > **Note:** This feature is strictly gated behind `import.meta.env.DEV` and will not appear or execute in production builds (`npm run build`).
 
@@ -53,7 +53,7 @@ month,file,name,amount,category,reason
 | `file` | Yes | Base filename (e.g., `3`, `3-2`) | File extensions are optional; the importer matches the base name automatically. |
 | `name` | Yes | Non-empty string | Display name of the purchase. Wrap values containing commas in double quotes (`"Burger, Fries & Drink"`). |
 | `amount` | Yes | Positive number (`> 0`) | Item price in pesos (omit `₱` and thousand-separator commas, or enter plain decimals like `125.50`). |
-| `category` | Yes | `Food`, `Beverages`, `Clothing`, `Footwear`, or custom `Other` label | Normalized via `normalizeCategory()` in `src/categories.js`. |
+| `category` | Yes | `Food`, `Beverages`, `Clothing`, `Footwear`, or custom `Other` label | Normalized via `normalizeCategory()` in `src/shared/categories.js`. |
 | `reason` | Yes | `Need`, `Want`, or `Reward` | Case-insensitive purchase motivation tag. |
 
 ---
@@ -76,16 +76,16 @@ month,file,name,amount,category,reason
 
 ### What Happens During Import
 * **Strict pre-flight validation:** Verifies that `seed.csv` exists, all required columns are present, every image in `YYYY-MM/` has a matching CSV row (and vice versa), no duplicate/ambiguous base names exist, and all calendar dates, amounts, and reasons are valid.
-* **Image compression:** Resizes photos to a maximum side of `700px` (`JPEG` quality `0.7`) so large batches (e.g., 70+ photos) fit comfortably within browser `localStorage` limits.
-* **Clean state replacement:** Replaces `budgey:entries` with the chronologically sorted seed entries and updates `settings.startedAt` to the earliest imported entry date (`oldestEntryDate`).
+* **Image compression:** Resizes photos to a maximum side of `700px` (`JPEG` quality `0.7`) so large batches (e.g., 70+ photos) take less space.
+* **Adds, never replaces:** the seed entries are added to what you already have (same name, amount and date is skipped). `settings.startedAt` moves back to the earliest imported date if that is older.
 
 ---
 
 ## Architecture & Modified Files
 
-* **`src/seedImporter.js` (New):** Self-contained module containing the RFC-4180 CSV parser, folder-to-CSV validator, timestamp generator, and image compressor (`importSeedFolder`).
+* **`src/features/settings/seedImporter.js` (New):** Self-contained module containing the RFC-4180 CSV parser, folder-to-CSV validator, timestamp generator, and image compressor (`importSeedFolder`).
 * **`src/App.jsx`:** Imports `importSeedFolder`, defines `handleImportSeed` (gated by `import.meta.env.DEV`), and passes it as an optional `onImportSeed` prop to `<Settings />`.
-* **`src/Settings.jsx`:** Renders a dev-only folder picker (`webkitdirectory`) and status readout when `import.meta.env.DEV` is `true`. Uses optional chaining (`onImportSeed?.(...)`) so removing it does not affect existing Settings functionality.
+* **`src/features/settings/Settings.jsx`:** Renders a dev-only folder picker (`webkitdirectory`) and status readout when `import.meta.env.DEV` is `true`. Uses optional chaining (`onImportSeed?.(...)`) so removing it does not affect existing Settings functionality.
 
 ---
 
@@ -93,6 +93,6 @@ month,file,name,amount,category,reason
 
 When testing is complete and you want to strip the importer from the codebase:
 
-1. Delete `src/seedImporter.js`.
-2. In `src/Settings.jsx`, remove `folderInputRef`, `seedStatus`, `handleFolderChange`, `onImportSeed` from props, and the `{import.meta.env.DEV && (...)}` block.
+1. Delete `src/features/settings/seedImporter.js`.
+2. In `src/features/settings/Settings.jsx`, remove `folderInputRef`, `seedStatus`, `handleFolderChange`, `onImportSeed` from props, and the `{import.meta.env.DEV && (...)}` block.
 3. In `src/App.jsx`, remove the `importSeedFolder` import, `handleImportSeed`, and the `onImportSeed` prop on `<Settings />`.
